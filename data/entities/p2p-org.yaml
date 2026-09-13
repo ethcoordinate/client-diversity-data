@@ -1,0 +1,36 @@
+id: p2p-org
+name: P2P.org
+category: operator
+website: https://p2p.org
+twitter: https://x.com/P2Pvalidator
+beaconchain: P2P.org
+share: 0.00812
+share_updated: 2026-09-10
+sources:
+  - type: public
+    date: 2026-04-30
+    url: https://twitter.com/P2Pvalidator/status/1750550082934472885
+    note: >-
+      Imported from the supermajority.info dataset (public/services.json in
+      one-three-three-seven-ethereum/Supermajority); the date is when this entry last changed there.
+      Execution clients only, consensus clients undisclosed. The statement covers the operator's
+      infrastructure in general, so the same mix is applied to its Lido operator entry.
+setups:
+  - id: geth-nodes
+    label: "Geth nodes"
+    kind: single
+    share: 0.2677
+    nodes:
+      - { cl: unknown, el: geth }
+  - id: besu-nodes
+    label: "Besu nodes"
+    kind: single
+    share: 0.2591
+    nodes:
+      - { cl: unknown, el: besu }
+  - id: nethermind-nodes
+    label: "Nethermind nodes"
+    kind: single
+    share: 0.4732
+    nodes:
+      - { cl: unknown, el: nethermind }

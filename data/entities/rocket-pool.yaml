@@ -1,0 +1,36 @@
+id: rocket-pool
+name: Rocket Pool
+category: pool
+website: https://rocketpool.net
+twitter: https://x.com/Rocket_Pool
+beaconchain: Rocket Pool
+share: 0.01045
+share_updated: 2026-09-10
+sources:
+  - type: public
+    date: 2024-08-22
+    url: https://discord.gg/BH2neAuw
+    note: >-
+      Imported from the supermajority.info dataset (public/services.json in
+      one-three-three-seven-ethereum/Supermajority); the date is when this entry last changed there.
+      Execution clients only, consensus clients undisclosed. Rocket Pool node operators run their own
+      nodes; the mix came from the Rocket Pool community survey and a third of the stake was unreported.
+setups:
+  - id: geth-nodes
+    label: "Geth nodes"
+    kind: single
+    share: 0.3079
+    nodes:
+      - { cl: unknown, el: geth }
+  - id: nethermind-nodes
+    label: "Nethermind nodes"
+    kind: single
+    share: 0.2473
+    nodes:
+      - { cl: unknown, el: nethermind }
+  - id: besu-nodes
+    label: "Besu nodes"
+    kind: single
+    share: 0.1265
+    nodes:
+      - { cl: unknown, el: besu }

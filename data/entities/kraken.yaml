@@ -1,0 +1,44 @@
+id: kraken
+name: Kraken
+category: exchange
+website: https://www.kraken.com
+twitter: https://x.com/krakenfx
+beaconchain: Kraken
+share: 0.039
+share_updated: 2026-09-13
+sources:
+  - type: private
+    date: 2026-09-10
+setups:
+  - id: ssv-set-a
+    label: "SSV cluster set A"
+    kind: dvt
+    protocol: SSV
+    threshold: 3
+    share: 0.5
+    nodes:
+      - { cl: prysm, el: geth }
+      - { cl: lodestar, el: geth }
+      - { cl: teku, el: geth }
+      - { cl: nimbus, el: nethermind }
+    note: >-
+      Geth on 3 of 4 operators: with a 3-of-4 signing threshold a Geth consensus bug carries this cluster
+      set onto the buggy chain.
+  - id: ssv-set-b
+    label: "SSV cluster set B"
+    kind: dvt
+    protocol: SSV
+    threshold: 3
+    share: 0.5
+    nodes:
+      - { cl: prysm, el: geth }
+      - { cl: lodestar, el: geth }
+      - { cl: teku, el: reth }
+      - { cl: lighthouse, el: nethermind }
+    note: >-
+      Geth on 2 of 4 operators: a Geth bug leaves neither side able to reach 3 signatures, so this set
+      goes offline rather than following.
+notes: >-
+  Every validator is a 4-operator SSV cluster with a 3-of-4 signing threshold, so any single
+  consensus-client bug is tolerated. How the validators divide between the two cluster sets is not
+  disclosed; this record assumes an even 50/50 split.

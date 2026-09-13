@@ -1,0 +1,24 @@
+id: kiln
+name: Kiln
+category: operator
+website: https://www.kiln.fi
+twitter: https://x.com/Kiln_finance
+beaconchain: Kiln
+share: 0.0177
+share_updated: 2026-09-13
+sources:
+  - type: public
+    date: 2024-11-19
+    url: https://discord.com/channels/694822223575384095/933102729952395344/1240690036580548760
+    note: >-
+      Imported from the supermajority.info dataset (public/services.json in
+      one-three-three-seven-ethereum/Supermajority); the date is when this entry last changed there.
+      Execution clients only, consensus clients undisclosed. Kiln stated Nethermind only, on the EthStaker
+      Discord.
+setups:
+  - id: nethermind-nodes
+    label: "Nethermind nodes"
+    kind: single
+    share: 1
+    nodes:
+      - { cl: unknown, el: nethermind }

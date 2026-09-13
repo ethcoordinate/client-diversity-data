@@ -1,0 +1,11 @@
+id: lido-csm
+name: Lido CSM
+category: pool
+website: https://csm.lido.fi
+twitter: https://x.com/LidoFinance
+beaconchain: Lido CSM
+share: 0.0179
+share_updated: 2026-09-13
+notes: >-
+  Permissionless Community Staking Module: 587 independent operators on beaconcha.in. No client data
+  collected yet; CSM operators self-report nothing on-chain.

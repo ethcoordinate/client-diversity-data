@@ -1,0 +1,24 @@
+id: binance
+name: Binance
+category: exchange
+website: https://www.binance.com
+twitter: https://x.com/binance
+beaconchain: Binance
+share: 0.076
+share_updated: 2026-09-13
+sources:
+  - type: graffiti
+    date: 2024-11-19
+    url: https://github.com/one-three-three-seven-ethereum/Supermajority/blob/main/public/services.json
+    note: >-
+      Imported from the supermajority.info dataset (public/services.json in
+      one-three-three-seven-ethereum/Supermajority); the date is when this entry last changed there.
+      Execution clients only, consensus clients undisclosed. Binance never disclosed its clients; the Geth
+      attribution is based on block graffiti.
+setups:
+  - id: geth-nodes
+    label: "Geth nodes"
+    kind: single
+    share: 1
+    nodes:
+      - { cl: unknown, el: geth }

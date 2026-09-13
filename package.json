@@ -1,0 +1,32 @@
+{
+  "name": "client-diversity-public",
+  "private": false,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Which software runs Ethereum's validators, and what would happen if one piece of it broke. A public, plain-language view of client diversity per staking provider.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "import-data": "node scripts/import-data.mjs",
+    "check": "tsc --noEmit && vitest run && vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "clsx": "^2.1.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "typescript": "~5.9.0",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.0"
+  }
+}

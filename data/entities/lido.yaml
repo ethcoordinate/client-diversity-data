@@ -1,0 +1,33 @@
+id: lido
+name: Lido
+category: liquid-staking
+website: https://lido.fi
+twitter: https://x.com/LidoFinance
+beaconchain: Lido
+umbrella: true
+share: 0.1935
+share_updated: 2026-09-13
+sources:
+  - type: public
+    date: 2026-08-24
+    url: https://app.hex.tech/8dedcd99-17f4-49d8-944e-4857a355b90a/app/VaNOM-Lido-on-Ethereum-Validator-Node-metrics-1vnpSDa7PtbyA6HX0bVNj1/latest?tab=client-diversity
+    note: >-
+      Lido VaNOM (Validator & Node metrics), quarter 2026Q2, published 2026-08-24. Module-wide
+      distributions for the curated operator set (34 operators with active keys, 253,809 keys), not a
+      per-operator breakdown. Execution layer: Geth 35.4%, Nethermind 34.5%, Besu 21.7%, Reth 6.5%, Erigon
+      1.03%, Ethrex 0.88%. Consensus layer: Lighthouse 31.8%, Vouch 26.2%, Teku 15.4%, Nimbus 6.0%,
+      Lodestar 3.1%, DVT setups 3.7% (the remaining ~13.8% is not broken out in the report text). Lido
+      notes the figures come from block fingerprinting, which is imperfect and is further blurred by
+      widespread Vouch use, since one validator can be backed by several beacon nodes of different
+      clients.
+notes: >-
+  Lido's curated node operator set. Each operator is a child entity (parent: lido) with its own file; this
+  file only groups them. Lido publishes operator client data in its quarterly VaNOM report. Every operator
+  now carries 2026Q2 VaNOM data on both layers. Execution clients are recorded as setups, one node per
+  client, because the report gives them per operator. Consensus clients are recorded as a mix instead: the
+  report gives per-operator consensus totals but never says which consensus client runs alongside which
+  execution client, so the node pairs stay undisclosed and a consensus bug is still counted as a worst
+  case against this stake. Vouch and the DVT protocols (SSV, Obol) are several consensus clients at once,
+  so they sit in the multi-client band rather than under any one client; each operator's source note keeps
+  the original breakdown. beaconcha.in lists 39 Lido sub-entities; the five not recorded here (A41,
+  Anyblock Analytics, Chorus One, Jump Crypto, Kiln) hold no active keys.

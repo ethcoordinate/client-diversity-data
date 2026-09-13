@@ -1,0 +1,11 @@
+id: lido-simple-dvt
+name: Lido Simple DVT
+category: pool
+website: https://lido.fi
+twitter: https://x.com/LidoFinance
+beaconchain: Lido Simple DVT
+share: 0.0037
+share_updated: 2026-09-10
+notes: >-
+  Obol and SSV clusters run by community operators (82 clusters on beaconcha.in). Cluster compositions are
+  documented by Lido but not collected here yet.

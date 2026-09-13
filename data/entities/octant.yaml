@@ -1,0 +1,24 @@
+id: octant
+name: Octant
+category: protocol
+website: https://octant.build
+twitter: https://x.com/OctantApp
+beaconchain: Octant
+share: 0.00232
+share_updated: 2026-09-10
+sources:
+  - type: public
+    date: 2024-02-26
+    url: https://discord.com/channels/694822223575384095/933102729952395344/1209779276921184277
+    note: >-
+      Imported from the supermajority.info dataset (public/services.json in
+      one-three-three-seven-ethereum/Supermajority); the date is when this entry last changed there.
+      Execution clients only, consensus clients undisclosed. Golem Foundation validators, Nethermind only,
+      per the EthStaker Discord.
+setups:
+  - id: nethermind-nodes
+    label: "Nethermind nodes"
+    kind: single
+    share: 1
+    nodes:
+      - { cl: unknown, el: nethermind }

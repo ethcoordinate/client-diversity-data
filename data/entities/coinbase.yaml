@@ -1,0 +1,29 @@
+id: coinbase
+name: Coinbase
+category: exchange
+website: https://www.coinbase.com
+twitter: https://x.com/coinbase
+beaconchain: Coinbase
+share: 0.036
+share_updated: 2026-09-13
+sources:
+  - type: public
+    date: 2025-04-08
+    url: https://coinbase.com/de/blog/ethereum-validator-performance-report
+    note: >-
+      Imported from the supermajority.info dataset (public/services.json in
+      one-three-three-seven-ethereum/Supermajority); the date is when this entry last changed there.
+      Execution clients only, consensus clients undisclosed. Coinbase blog post (Q1 2025 figures).
+setups:
+  - id: geth-nodes
+    label: "Geth nodes"
+    kind: single
+    share: 0.362
+    nodes:
+      - { cl: unknown, el: geth }
+  - id: nethermind-nodes
+    label: "Nethermind nodes"
+    kind: single
+    share: 0.638
+    nodes:
+      - { cl: unknown, el: nethermind }

@@ -1,0 +1,30 @@
+id: stakefish
+name: stakefish
+category: operator
+website: https://stake.fish
+twitter: https://x.com/stakefish
+beaconchain: stakefish
+share: 0.00762
+share_updated: 2026-09-10
+sources:
+  - type: public
+    date: 2026-04-30
+    url: https://discord.com/channels/694822223575384095/933102729952395344/1223363418174787644
+    note: >-
+      Imported from the supermajority.info dataset (public/services.json in
+      one-three-three-seven-ethereum/Supermajority); the date is when this entry last changed there.
+      Execution clients only, consensus clients undisclosed. The statement covers the operator's
+      infrastructure in general, so the same mix is applied to its Lido operator entry.
+setups:
+  - id: geth-nodes
+    label: "Geth nodes"
+    kind: single
+    share: 0.4632
+    nodes:
+      - { cl: unknown, el: geth }
+  - id: nethermind-nodes
+    label: "Nethermind nodes"
+    kind: single
+    share: 0.5368
+    nodes:
+      - { cl: unknown, el: nethermind }

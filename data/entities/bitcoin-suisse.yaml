@@ -1,0 +1,35 @@
+id: bitcoin-suisse
+name: Bitcoin Suisse
+category: custodian
+website: https://www.bitcoinsuisse.com
+twitter: https://x.com/BitcoinSuisseAG
+beaconchain: Bitcoin Suisse
+share: 0.0097
+share_updated: 2026-09-13
+sources:
+  - type: public
+    date: 2024-08-22
+    url: https://discord.com/channels/694822223575384095/933102729952395344/1230486478795046943
+    note: >-
+      Imported from the supermajority.info dataset (public/services.json in
+      one-three-three-seven-ethereum/Supermajority); the date is when this entry last changed there.
+      Execution clients only, consensus clients undisclosed.
+setups:
+  - id: geth-nodes
+    label: "Geth nodes"
+    kind: single
+    share: 0.48
+    nodes:
+      - { cl: unknown, el: geth }
+  - id: nethermind-nodes
+    label: "Nethermind nodes"
+    kind: single
+    share: 0.26
+    nodes:
+      - { cl: unknown, el: nethermind }
+  - id: besu-nodes
+    label: "Besu nodes"
+    kind: single
+    share: 0.26
+    nodes:
+      - { cl: unknown, el: besu }

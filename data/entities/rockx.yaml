@@ -1,0 +1,30 @@
+id: rockx
+name: RockX
+category: operator
+website: https://www.rockx.com
+twitter: https://x.com/rockx_official
+beaconchain: RockX
+share: 0.00043
+share_updated: 2026-09-10
+sources:
+  - type: public
+    date: 2026-04-30
+    url: https://app.hex.tech/8dedcd99-17f4-49d8-944e-4857a355b90a/app/3f7d6967-3ef6-4e69-8f7b-d02d903f045b/latest
+    note: >-
+      Imported from the supermajority.info dataset (public/services.json in
+      one-three-three-seven-ethereum/Supermajority); the date is when this entry last changed there.
+      Execution clients only, consensus clients undisclosed. The statement covers the operator's
+      infrastructure in general, so the same mix is applied to its Lido operator entry.
+setups:
+  - id: geth-nodes
+    label: "Geth nodes"
+    kind: single
+    share: 0.5965
+    nodes:
+      - { cl: unknown, el: geth }
+  - id: nethermind-nodes
+    label: "Nethermind nodes"
+    kind: single
+    share: 0.4035
+    nodes:
+      - { cl: unknown, el: nethermind }
