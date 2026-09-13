@@ -269,6 +269,26 @@ tbody tr.clickable { cursor: pointer; }
 tbody tr.clickable:hover { background: var(--surface-2); }
 td .mix { width: 128px; }
 .entity-name { display: flex; align-items: center; gap: 7px; }
+/* An operator's row sits inside its provider's group: indented, hung off a rail, and recessed, so the
+   group reads as one block even once the header row has scrolled out of view. */
+tbody tr.child td { background: var(--surface-2); }
+tbody tr.child:hover td { background: var(--surface-3); }
+td.child-name { position: relative; padding-left: 34px; }
+/* -1px top and bottom so the rail runs through the row borders instead of being nicked by them. */
+td.child-name::before { content: ''; position: absolute; left: 15px; top: -1px; bottom: -1px; width: 1px; background: var(--brand-line); }
+td.child-name.last::before { bottom: 50%; }
+td.child-name::after { content: ''; position: absolute; left: 15px; top: 50%; width: 12px; height: 1px; background: var(--brand-line); }
+
+.group-toggle {
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+  border: 1px solid var(--line-2); background: var(--bg); color: var(--ink-3);
+  font: inherit; font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+  padding: 1px 7px; cursor: pointer;
+}
+.group-toggle:hover { border-color: var(--brand); color: var(--brand); }
+.group-toggle svg { width: 11px; height: 11px; transition: transform 140ms var(--ease); }
+.group-toggle svg.closed { transform: rotate(-90deg); }
+
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--link); cursor: pointer; text-align: left; }
 .linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
 
