@@ -28,7 +28,7 @@ export const IconLock = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect 
 export const IconGlobe = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><circle cx="12" cy="12" r="9" /><path d="M3.2 9h17.6" /><path d="M3.2 15h17.6" /><path d="M12 3a14 14 0 0 1 0 18" /><path d="M12 3a14 14 0 0 0 0 18" /></svg>
 export const IconLogo = (p: SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" {...p}>
-    <rect width="32" height="32" rx="8" fill="var(--brand)" />
+    <rect width="32" height="32" fill="var(--brand)" />
     <path d="M16 6.5 9 16l7 4 7-4-7-9.5Z" fill="var(--brand-ink)" opacity=".92" />
     <path d="m9 18.2 7 4 7-4-7 7.3-7-7.3Z" fill="var(--brand-ink)" opacity=".55" />
   </svg>

@@ -5,35 +5,3 @@ source_url: https://beaconcha.in/entities
 repo: https://github.com/Buttaa/client-diversity-public
 # Setup data older than this counts as stale (shown hatched; dropped when the evidence filter is set to fresh only).
 stale_after_days: 365
-# Third-party network-wide estimates. They are only used when the risk screen is switched to
-# "unknown stake: by estimate", to split the stake nobody has disclosed. Shares are normalised.
-estimates:
-  consensus:
-    source: Miga Labs node crawler, via clientdiversity.org
-    url: https://clientdiversity.org
-    date: 2026-09-10
-    note: >-
-      Counts beacon nodes, not validators, so large operators with few nodes are under-represented.
-      The "Erigon" row of the crawler is folded into other.
-    shares:
-      lighthouse: 51.25
-      prysm: 20.61
-      nimbus: 10.03
-      teku: 7.53
-      lodestar: 3.11
-      grandine: 1.58
-      other: 3.10
-  execution:
-    source: supermajority.info validator-weighted survey, via clientdiversity.org
-    url: https://clientdiversity.org
-    date: 2026-09-10
-    note: >-
-      Validator-weighted but largely stale (most entries older than a year, no consolidations).
-      Ethernodes' peer crawl on the same day read Geth 50.1 / Nethermind 25.5 / Besu 9.5 / Reth 7.7 / Erigon 6.5,
-      which counts nodes rather than stake.
-    shares:
-      nethermind: 43
-      geth: 43
-      besu: 8
-      reth: 3
-      erigon: 3

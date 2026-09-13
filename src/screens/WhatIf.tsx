@@ -7,14 +7,14 @@ import { contributors, exposureOf, failingCount, failingSet, followsRange, pct, 
 import { LAYER_PLAIN, VERDICT_PLAIN } from '../data/language'
 import { Stat, VerdictChip } from '../components/basics'
 import { RiskBar, RiskLegend } from '../components/RiskBar'
-import { useEntityPanel } from '../components/EntityPanel'
+import { ImpactTable } from '../components/ImpactTable'
+import { WorstCaseNote } from '../components/WorstCase'
 import { useData } from '../app/state'
 import { useNavigation } from '../app/navigation'
 
 export function WhatIfScreen() {
   const { prepared } = useData()
   const nav = useNavigation()
-  const { open } = useEntityPanel()
   // The hash carries the scenario, so a link reproduces exactly what the reader was looking at.
   const initial = useMemo(() => (nav.param ?? '').split('+').filter((id) => clientById(id)), [nav.param])
   const [picked, setPicked] = useState<string[]>(initial)
@@ -29,7 +29,7 @@ export function WhatIfScreen() {
     () => failingSet(picked.filter((id) => clientById(id)?.layer === 'consensus'), picked.filter((id) => clientById(id)?.layer === 'execution')),
     [picked],
   )
-  const exposure = useMemo(() => exposureOf(prepared.atoms, failing, prepared.policy, prepared.dataset.network), [prepared, failing])
+  const exposure = useMemo(() => exposureOf(prepared.atoms, failing), [prepared, failing])
   const rows = useMemo(() => (failingCount(failing) ? contributors(prepared, failing) : []), [prepared, failing])
   const { min, max } = followsRange(exposure)
   const v = verdict(exposure)
@@ -44,6 +44,8 @@ export function WhatIfScreen() {
           bad release; picking several at once stands in for a bug in something they all depend on.
         </p>
       </div>
+
+      <WorstCaseNote variant="bar" />
 
       {LAYERS.map((layer: Layer) => (
         <div className="section" key={layer}>
@@ -82,21 +84,7 @@ export function WhatIfScreen() {
 
           <div className="section">
             <h2>Who it hits</h2>
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th>Provider</th><th className="num">Follows</th><th className="num">Stops attesting</th><th className="num">Not disclosed</th></tr></thead>
-                <tbody>
-                  {rows.map((c) => (
-                    <tr key={c.entity.id} className="clickable" onClick={() => open(c.entity.id)}>
-                      <td><button type="button" className="linkish">{c.entity.name}</button></td>
-                      <td className="num">{c.follows > 1e-6 ? pct(c.follows, 2) : '—'}</td>
-                      <td className="num">{c.offline > 1e-6 ? pct(c.offline, 2) : '—'}</td>
-                      <td className="num dim">{c.unknown > 1e-6 ? pct(c.unknown, 2) : '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ImpactTable rows={rows} subject={chosen.map((c) => c.name).join(' and ')} />
           </div>
         </>
       )}

@@ -2,10 +2,11 @@
 // client would hurt them most. Searchable, because the reader usually arrives looking for one name.
 import { useMemo, useState } from 'react'
 import { LAYERS, type Layer } from '../data/clients'
-import { entityMix, entityWeakSpots, pct, undisclosedLayers } from '../data/model'
-import { LAYER_PLAIN } from '../data/language'
+import { entityMix, entityWeakSpots, pct, reportedOn, undisclosedLayers } from '../data/model'
+import { LAYER_PLAIN, relativeAge } from '../data/language'
 import { EvidenceChip } from '../components/basics'
 import { MixBar } from '../components/MixBar'
+import { WorstCaseNote } from '../components/WorstCase'
 import { useData } from '../app/state'
 import { useNavigation } from '../app/navigation'
 import { IconSearch } from '../app/icons'
@@ -45,6 +46,8 @@ export function ProvidersScreen() {
         </p>
       </div>
 
+      <WorstCaseNote variant="bar" />
+
       <div className="toolbar">
         <label className="field">
           <IconSearch />
@@ -67,6 +70,7 @@ export function ProvidersScreen() {
               <th>Provider</th>
               <th className="num">Share</th>
               <th>What we know</th>
+              <th>Reported</th>
               {LAYERS.map((l) => <th key={l}>{LAYER_PLAIN[l]}</th>)}
               <th>Worst single client</th>
             </tr>
@@ -90,6 +94,7 @@ function Row({ entity, onOpen }: { entity: Entity; onOpen(): void }) {
   const status = prepared.status.get(entity.id)!
   const children = prepared.children.get(entity.id) ?? []
   const weak = entityWeakSpots(prepared, entity).filter((w) => w.certain > 1e-6)
+  const reported = reportedOn(prepared, entity)
   const undisclosed = undisclosedLayers(prepared, entity)
   return (
     <tr className="clickable" onClick={onOpen}>
@@ -101,6 +106,11 @@ function Row({ entity, onOpen }: { entity: Entity; onOpen(): void }) {
       </td>
       <td className="num">{pct(entity.share, 2)}</td>
       <td>{entity.umbrella ? <span className="chip grey">see operators</span> : <EvidenceChip state={status.state} />}</td>
+      <td className="nowrap">
+        {reported.date
+          ? <><span className={reported.stale ? 'amber' : undefined}>{reported.date}</span><span className="tiny dim" style={{ display: 'block' }}>{relativeAge(reported.ageDays!)}</span></>
+          : <span className="dim">never</span>}
+      </td>
       {LAYERS.map((l: Layer) => (
         <td key={l}><MixBar mix={entityMix(prepared, entity, l)} layer={l} label={`${entity.name} · ${LAYER_PLAIN[l]}`} /></td>
       ))}

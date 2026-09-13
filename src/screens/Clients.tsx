@@ -6,7 +6,8 @@ import { clientRisk, clientRisks, compareRisk, followsRange, pct } from '../data
 import { LAYER_GLOSS, LAYER_PLAIN, VERDICT_PLAIN } from '../data/language'
 import { Stat, VerdictChip } from '../components/basics'
 import { RiskBar, RiskLegend } from '../components/RiskBar'
-import { useEntityPanel } from '../components/EntityPanel'
+import { ImpactTable } from '../components/ImpactTable'
+import { WorstCaseNote } from '../components/WorstCase'
 import { useData } from '../app/state'
 import { useNavigation } from '../app/navigation'
 import { IconExternal } from '../app/icons'
@@ -30,6 +31,8 @@ function ClientList() {
           should never be a bug in all of them. It only works if the stake is genuinely spread across them.
         </p>
       </div>
+
+      <WorstCaseNote variant="bar" />
       {LAYERS.map((layer) => (
         <div className="section" key={layer}>
           <h2>{LAYER_PLAIN[layer]}</h2>
@@ -64,7 +67,6 @@ function ClientList() {
 function ClientDetail({ id }: { id: string }) {
   const { prepared } = useData()
   const nav = useNavigation()
-  const { open } = useEntityPanel()
   const client = CLIENTS.find((c) => c.id === id)!
   const risk = useMemo(() => clientRisk(prepared, client), [prepared, client])
   const { min, max } = followsRange(risk.exposure)
@@ -78,6 +80,8 @@ function ClientDetail({ id }: { id: string }) {
           <a href={client.url} target="_blank" rel="noopener noreferrer">Source code <IconExternal style={{ width: 12, height: 12, verticalAlign: -1 }} /></a>
         </p>
       </div>
+
+      <WorstCaseNote variant="bar" />
 
       <div className="stats">
         <Stat label="Known to follow a bug" value={pct(min)} small="stake whose provider has named this client" tone={min > 0.33 ? 'danger' : undefined} />
@@ -96,29 +100,7 @@ function ClientDetail({ id }: { id: string }) {
 
       <div className="section">
         <h2>Who would be caught by it</h2>
-        <p className="sub">Providers ranked by how much of the network's stake they would put on the broken chain.</p>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Provider</th><th className="num">Follows</th><th className="num">Stops attesting</th><th className="num">Not disclosed</th></tr>
-            </thead>
-            <tbody>
-              {risk.contributors.map((c) => (
-                <tr key={c.entity.id} className="clickable" onClick={() => open(c.entity.id)}>
-                  <td><button type="button" className="linkish">{c.entity.name}</button></td>
-                  <td className="num">{c.follows > 1e-6 ? pct(c.follows, 2) : '—'}</td>
-                  <td className="num">{c.offline > 1e-6 ? pct(c.offline, 2) : '—'}</td>
-                  <td className="num dim">{c.unknown > 1e-6 ? pct(c.unknown, 2) : '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {!risk.contributors.length && <p className="empty" style={{ marginTop: 12 }}>No listed provider is known to run {client.name}.</p>}
-        <p className="note" style={{ marginTop: 12 }}>
-          Figures are shares of <b>all staked ETH</b>. “Not disclosed” is stake belonging to that provider whose software
-          nobody has named — it could be {client.name} or anything else.
-        </p>
+        <ImpactTable rows={risk.contributors} subject={`a ${client.name} bug`} />
       </div>
     </>
   )

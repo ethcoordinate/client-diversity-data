@@ -66,9 +66,11 @@ hypothetical bug in one client, each slice either follows the broken chain, stop
 on. Distributed and multi-client setups are modelled by their signing threshold rather than averaged, so
 a 3-of-4 cluster with the broken client on two operators correctly goes quiet instead of following.
 
-Stake nobody has disclosed is never assumed safe. The site defaults to counting it as worst case — all of
-it running whichever client is being tested — and offers a network-estimate split as an explicit
-alternative. That switch is on every screen because it changes every number.
+Stake nobody has disclosed is never assumed safe, and never resolved into a guess: it is always counted
+as worst case — all of it running whichever client is being tested. That is why every figure is a range
+rather than a single number, and why the site carries no setting that would narrow it. Splitting the
+unknown by third-party crawl data would look more precise without being more true, and would reward
+providers for staying quiet.
 
 `src/data/model.ts` is the whole calculation, with tests in `src/data/model.test.ts`.
 
@@ -76,7 +78,7 @@ alternative. That switch is on every screen because it changes every number.
 
 ```
 data/entities/*.yaml   one file per staking provider
-data/network.yaml      snapshot date, staleness window, network-wide estimates
+data/network.yaml      snapshot date, staleness window, repository link
 scripts/import-data.mjs  private -> public redactor
 src/data/             schema, risk model, loader, tests (no React)
 src/app/              shell, sidebar navigation, state

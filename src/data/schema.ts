@@ -72,21 +72,12 @@ export interface Entity {
   file: string
 }
 
-export interface NetworkEstimate {
-  source: string
-  url?: string
-  date: string
-  note?: string
-  shares: Record<string, number>
-}
-
 export interface NetworkConfig {
   snapshot: string
   source: string
   sourceUrl?: string
   staleAfterDays: number
   repo?: string
-  estimates: Partial<Record<Layer, NetworkEstimate>>
 }
 
 export interface Dataset {
@@ -219,31 +210,8 @@ export function parseNetwork(raw: unknown, file: string): { network?: NetworkCon
   if (typeof raw.source !== 'string') errors.push(`${file}: "source" must be a string`)
   const staleAfterDays = raw.stale_after_days ?? 365
   if (typeof staleAfterDays !== 'number' || staleAfterDays <= 0) errors.push(`${file}: "stale_after_days" must be a positive number`)
-  const estimates: NetworkConfig['estimates'] = {}
-  if (raw.estimates !== undefined) {
-    const estimatesRaw: unknown = raw.estimates
-    if (!isRecord(estimatesRaw)) errors.push(`${file}: "estimates" must be a mapping keyed by consensus / execution`)
-    else for (const layer of ['consensus', 'execution'] as Layer[]) {
-      const e: unknown = estimatesRaw[layer]
-      if (e === undefined) continue
-      if (!isRecord(e) || !isRecord(e.shares)) { errors.push(`${file}: estimates.${layer} needs "shares"`); continue }
-      const sharesRaw: Raw = e.shares
-      const shares: Record<string, number> = {}
-      for (const [k, v] of Object.entries(sharesRaw)) {
-        const key: string = k.toLowerCase()
-        if (!isClientId(layer, key)) errors.push(`${file}: estimates.${layer}.shares.${k} is not a known ${layer} client`)
-        if (typeof v !== 'number' || v < 0) errors.push(`${file}: estimates.${layer}.shares.${k} must be a non-negative number`)
-        else shares[key] = v
-      }
-      const total = Object.values(shares).reduce((a, b) => a + b, 0)
-      if (total > 0) for (const k of Object.keys(shares)) shares[k] /= total
-      const d = e.date instanceof Date ? e.date.toISOString().slice(0, 10) : e.date
-      if (typeof d !== 'string' || !DATE.test(d)) errors.push(`${file}: estimates.${layer}.date must be a date`)
-      estimates[layer] = { source: String(e.source ?? ''), url: typeof e.url === 'string' ? e.url : undefined, date: String(d), note: typeof e.note === 'string' ? e.note : undefined, shares }
-    }
-  }
   if (errors.length) return { errors }
-  return { errors, network: { snapshot: snapshot as string, source: raw.source as string, sourceUrl: typeof raw.source_url === 'string' ? raw.source_url : undefined, staleAfterDays: staleAfterDays as number, repo: typeof raw.repo === 'string' ? raw.repo : undefined, estimates } }
+  return { errors, network: { snapshot: snapshot as string, source: raw.source as string, sourceUrl: typeof raw.source_url === 'string' ? raw.source_url : undefined, staleAfterDays: staleAfterDays as number, repo: typeof raw.repo === 'string' ? raw.repo : undefined } }
 }
 
 /** Cross-file checks: unique ids, parents that exist and are umbrellas, children that do not exceed the umbrella's share. */

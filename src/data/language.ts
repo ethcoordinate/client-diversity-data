@@ -64,3 +64,12 @@ export const OUTCOME_PLAIN = {
   offline: 'Stops attesting',
   fine: 'Keeps working normally',
 } as const
+
+/** "3 days ago" beats "1274" for a reader deciding whether a record is current. */
+export const relativeAge = (days: number): string =>
+  days <= 0 ? 'today'
+    : days === 1 ? 'yesterday'
+    : days < 31 ? `${days} days ago`
+    : days < 365 ? `${Math.max(1, Math.round(days / 30))} months ago`
+    : days < 730 ? 'over a year ago'
+    : `over ${Math.floor(days / 365)} years ago`

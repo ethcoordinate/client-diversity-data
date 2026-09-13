@@ -12,7 +12,7 @@ describe('data files', () => {
     expect(dataset).not.toBeNull()
   })
   it('attribute a plausible share of the network', () => {
-    const p = prepare(dataset!, { evidence: 'all', unknowns: 'worst', today: todayIso() })
+    const p = prepare(dataset!, { evidence: 'all', today: todayIso() })
     const c = coverage(p)
     expect(c.attributed).toBeGreaterThan(0.4)
     expect(c.attributed).toBeLessThanOrEqual(1.0001)
@@ -26,7 +26,7 @@ describe('data files', () => {
     expect(setupOutcome(kraken.setups[1], failingClient('execution', 'geth')).best).toBe('offline')
   })
   it('produce a verdict for every client', () => {
-    const p = prepare(dataset!, { evidence: 'all', unknowns: 'worst', today: todayIso() })
+    const p = prepare(dataset!, { evidence: 'all', today: todayIso() })
     const geth = clientRisk(p, clientById('geth')!)
     expect(geth.exposure.best.follows).toBeGreaterThan(0)
     expect(geth.exposure.worst.follows + geth.exposure.worst.unknown).toBeLessThanOrEqual(1.0001)

@@ -74,9 +74,14 @@ export function AboutScreen() {
               being tested — the worst case, so the number on screen is a ceiling that cannot be exceeded.
             </p>
             <p>
-              You can switch that assumption in the sidebar to split undisclosed stake the way network-wide crawls
-              suggest instead. That gives a likelier figure, but it leans on a third-party estimate rather than on
-              anything a provider has said, so the two settings are offered side by side rather than one being hidden.
+              That is deliberately not adjustable. Splitting the unknown by what third-party crawls suggest would give a
+              likelier-looking figure, but it would rest on a guess rather than on anything a provider has said — and it
+              would quietly reward staying quiet. The gap is reported as a gap.
+            </p>
+            <p>
+              So every figure here is a range. The low end is what has actually been disclosed; the high end is what is
+              left once you refuse to assume anything about the rest. The only thing that narrows it is a provider
+              saying what they run.
             </p>
           </QA>
 
@@ -102,8 +107,8 @@ export function AboutScreen() {
               unknown rather than invented.
             </p>
             <p>
-              Where a figure is read off a chart or a crawl rather than stated outright, the record says so and gives its
-              margin. Nothing on this page is a measurement of the live network; it is a reading of what has been
+              Where a figure is read off a published chart rather than stated outright, the record says so and gives
+              its margin. Nothing on this page is a measurement of the live network; it is a reading of what has been
               disclosed.
             </p>
           </QA>

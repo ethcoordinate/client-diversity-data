@@ -5,7 +5,6 @@ import clsx from 'clsx'
 import { SCREENS, type ScreenId } from './screens'
 import { useNavigation } from './navigation'
 import { useData } from './state'
-import { Assumptions } from '../components/Assumptions'
 import { EntityPanelHost } from '../components/EntityPanel'
 import { IconBox, IconClose, IconDoc, IconFlask, IconGauge, IconGithub, IconHelp, IconLogo, IconMenu, IconSend, IconUsers } from './icons'
 import { OverviewScreen } from '../screens/Overview'
@@ -59,7 +58,6 @@ export function Shell() {
           <div className="nav-label">More</div>
           {SCREENS.filter((s) => s.group === 'more').map((s) => link(s.id))}
         </nav>
-        {nav.screen !== 'overview' && <Assumptions />}
         <div className="side-foot">
           {repo && <a className="btn block" href={repo} target="_blank" rel="noopener noreferrer"><IconGithub />Open on GitHub</a>}
           <p className="snapshot">

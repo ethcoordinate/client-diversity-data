@@ -146,8 +146,33 @@ for (const file of files) {
   if (removed.length) log.push(`  ${file}: ${removed.join('; ')}`)
 }
 
-const network = readFileSync(join(FROM, 'network.yaml'), 'utf8')
-  .replace(/^repo:.*$/m, `repo: ${PUBLIC_REPO}`)
+// The public site counts undisclosed stake as worst case and never splits it by a third-party
+// estimate, so the estimates block is dropped rather than shipped as data nothing reads.
+function stripEstimates(text) {
+  const lines = text.split('\n')
+  const out = []
+  let skipping = false
+  for (const line of lines) {
+    if (/^estimates:/.test(line)) { skipping = true; out.length = trimTrailingComments(out); continue }
+    if (skipping) {
+      if (/^\s/.test(line) || line.trim() === '') continue
+      skipping = false
+    }
+    out.push(line)
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '\n')
+}
+
+/** Drop the comment lines that introduced the block we just removed. */
+function trimTrailingComments(out) {
+  let end = out.length
+  while (end > 0 && /^#/.test(out[end - 1])) end--
+  return end
+}
+
+const network = stripEstimates(
+  readFileSync(join(FROM, 'network.yaml'), 'utf8').replace(/^repo:.*$/m, `repo: ${PUBLIC_REPO}`),
+)
 const netTarget = join(OUT, 'network.yaml')
 const netBefore = (() => { try { return readFileSync(netTarget, 'utf8') } catch { return null } })()
 if (netBefore !== network) { changed++; if (!CHECK) writeFileSync(netTarget, network) }

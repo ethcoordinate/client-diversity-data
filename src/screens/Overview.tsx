@@ -6,7 +6,7 @@ import { clientRisks, compareRisk, coverage, followsRange, pct, type ClientRisk 
 import { LAYER_GLOSS, LAYER_PLAIN, VERDICT_PLAIN } from '../data/language'
 import { Stat, VerdictChip } from '../components/basics'
 import { RiskBar, RiskLegend } from '../components/RiskBar'
-import { Assumptions } from '../components/Assumptions'
+import { WorstCaseNote } from '../components/WorstCase'
 import { useData } from '../app/state'
 import { useNavigation } from '../app/navigation'
 
@@ -34,7 +34,7 @@ export function OverviewScreen() {
         </p>
       </div>
 
-      <Assumptions variant="wide" />
+      <WorstCaseNote variant="wide" />
 
       <div className="section">
         <div className="stats">
@@ -44,7 +44,7 @@ export function OverviewScreen() {
           <Stat label="Stake we can account for" value={pct(known)}
             small={`${pct(cov.confirmed)} told us directly · ${pct(cov.public)} said publicly`} />
           <Stat label="Nobody has disclosed" value={pct(undisclosed)} tone="warn"
-            small="counted under the assumption set above" />
+            small="always counted as worst case, never guessed at" />
           <Stat label="Providers with data" value={`${cov.withData} of ${cov.entities}`}
             small={`${cov.needingOutreach} have published nothing`} />
         </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { failingClient, failingSet, setupOutcome, outcomeFor, prepare, clientRisk, exposureOf, verdict, entityMix, coverage, entityStatus, followsRange, expectedSetupSplit, undisclosedLayers } from './model'
+import { failingClient, failingSet, setupOutcome, outcomeFor, prepare, clientRisk, contributors, exposureOf, entityMix, coverage, entityStatus, followsRange, undisclosedLayers } from './model'
 import { clientById } from './clients'
 import type { Dataset, Entity, Setup } from './schema'
 
@@ -57,11 +57,52 @@ describe('setupOutcome with undisclosed clients', () => {
 })
 
 const entity = (over: Partial<Entity>): Entity => ({ id: 'x', name: 'X', category: 'other', share: 0, sources: [], setups: [], file: 'x.yaml', ...over })
-const network = { snapshot: '2026-09-10', source: 'test', staleAfterDays: 365, estimates: { execution: { source: 't', date: '2026-09-10', shares: { geth: 0.5, nethermind: 0.5 } } } }
-const policy = { evidence: 'all' as const, unknowns: 'worst' as const, today: '2026-09-10' }
+const network = { snapshot: '2026-09-10', source: 'test', staleAfterDays: 365 }
+const policy = { evidence: 'all' as const, today: '2026-09-10' }
 const geth = clientById('geth')!
 
 const gethOnly = (share: number, id = 'a'): Entity => entity({ id, name: id.toUpperCase(), share, sources: [{ type: 'private', date: '2026-09-01' }], setups: [{ id: 's', label: 'single', share: 1, kind: 'single', threshold: 1, nodes: [node('lighthouse', 'geth')] }] })
+
+describe('who a bug hits', () => {
+  // A small provider fully exposed, next to a large one whose clients nobody has named.
+  const ds: Dataset = { network, entities: [gethOnly(0.05, 'small'), entity({ id: 'big', name: 'Big', share: 0.4 })] }
+
+  it('separates the damage a provider is confirmed to take from the most it could take', () => {
+    const rows = contributors(prepare(ds, policy), failingClient('execution', 'geth'))
+    const small = rows.find((r) => r.entity.id === 'small')!
+    const big = rows.find((r) => r.entity.id === 'big')!
+    // the small provider has named Geth, so its damage is confirmed and total
+    expect(small.follows).toBeCloseTo(0.05)
+    expect(small.ownFollows).toBeCloseTo(1)
+    // the big one has named nothing: no confirmed damage, but everything is at risk
+    expect(big.follows).toBeCloseTo(0)
+    expect(big.followsMax).toBeCloseTo(0.4)
+    expect(big.ownFollowsMax).toBeCloseTo(1)
+  })
+
+  it('shows how hard a provider is hit, not just how big it is', () => {
+    const rows = contributors(prepare(ds, policy), failingClient('execution', 'geth'))
+    const small = rows.find((r) => r.entity.id === 'small')!
+    // 5% of the network, but all of its own stake - the second number is the one that means danger
+    expect(small.follows).toBeLessThan(small.ownFollows)
+    expect(small.ownFollows).toBeCloseTo(1)
+  })
+
+  it('never resolves undisclosed stake into a guess', () => {
+    const failing = failingClient('execution', 'geth')
+    const big = contributors(prepare(ds, policy), failing).find((r) => r.entity.id === 'big')!
+    // nothing is confirmed and everything is at risk: the gap is the disclosure gap, not a probability
+    expect(big.ownFollows).toBeCloseTo(0)
+    expect(big.ownFollowsMax).toBeCloseTo(1)
+  })
+  it('adds up to the network figure at the top of the screen', () => {
+    const p = prepare(ds, policy)
+    const failing = failingClient('execution', 'geth')
+    const rows = contributors(p, failing)
+    const { min } = followsRange(clientRisk(p, geth).exposure)
+    expect(rows.reduce((sum, r) => sum + r.follows, 0)).toBeCloseTo(min)
+  })
+})
 
 describe('network aggregation and verdicts', () => {
   it('confirmed stake is the floor, unknown stake widens the ceiling', () => {
@@ -80,35 +121,6 @@ describe('network aggregation and verdicts', () => {
     const risk = clientRisk(prepare(ds, policy), geth)
     expect(risk.verdict).toBe('low')
     expect(risk.exposure.worst.fine).toBeCloseTo(0.8)
-  })
-  it('estimate mode splits undisclosed stake by the network estimate', () => {
-    const ds: Dataset = { network, entities: [gethOnly(0.5)] }
-    const p = prepare(ds, { ...policy, unknowns: 'estimate' })
-    const x = exposureOf(p.atoms, failingClient('execution', 'geth'), p.policy, network)
-    expect(x.worst.follows).toBeCloseTo(0.75)
-    expect(x.worst.estimated).toBeCloseTo(0.25)
-    expect(x.worst.unknown).toBe(0)
-    expect(verdict(x)).toBe('critical')
-  })
-  it('estimate mode resolves undisclosed layers on known nodes by expectation', () => {
-    const net = { ...network, estimates: { ...network.estimates, consensus: { source: 't', date: '2026-09-10', shares: { prysm: 0.2, lighthouse: 0.8 } } } }
-    const single: Setup = { id: 's', label: 'single', share: 1, kind: 'single', threshold: 1, nodes: [node('unknown', 'geth')] }
-    const one = expectedSetupSplit(single, failingClient('consensus', 'prysm'), net)!
-    expect(one.follows).toBeCloseTo(0.2)
-    expect(one.fine).toBeCloseTo(0.8)
-    expect(one.offline).toBe(0)
-    // 3-of-4 with two Geth nodes and two undisclosed EL nodes (Geth estimated at 50%): follows unless both undisclosed nodes are healthy
-    const cluster: Setup = { id: 'c', label: 'c', share: 1, kind: 'dvt', threshold: 3, nodes: [node('prysm', 'geth'), node('teku', 'geth'), node('nimbus', 'unknown'), node('lodestar', 'unknown')] }
-    const split = expectedSetupSplit(cluster, failingClient('execution', 'geth'), net)!
-    expect(split.follows).toBeCloseTo(0.75)
-    expect(split.offline).toBeCloseTo(0.25)
-    const e = entity({ ...gethOnly(0.4), setups: [single] })
-    const p = prepare({ network: net, entities: [e] }, { ...policy, unknowns: 'estimate' })
-    const x = exposureOf(p.atoms, failingClient('consensus', 'prysm'), p.policy, net)
-    expect(x.best.follows).toBeCloseTo(0.4 * 0.2 + 0.6 * 0.2)
-    expect(x.worst.follows).toBeCloseTo(x.best.follows)
-    expect(x.best.estimated).toBeCloseTo(x.best.follows)
-    expect(x.worst.unknown).toBe(0)
   })
   it('umbrella stake is carried by the children and the leftover stays unknown', () => {
     const lido = entity({ id: 'lido', name: 'Lido', share: 0.2, umbrella: true })
@@ -152,7 +164,7 @@ describe('network aggregation and verdicts', () => {
     // each layer on its own is settled by its mix
     expect(clientRisk(p, clientById('lighthouse')!).exposure.best.follows).toBeCloseTo(0.4)
     // but "Lighthouse and Geth fail together" asks how they overlap, which the mixes cannot say
-    const both = exposureOf(p.atoms, failingSet(['lighthouse'], ['geth']), p.policy, network)
+    const both = exposureOf(p.atoms, failingSet(['lighthouse'], ['geth']))
     expect(both.best.follows).toBe(0)
     expect(both.worst.follows).toBeCloseTo(0.4)
   })

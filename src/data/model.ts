@@ -3,7 +3,7 @@
 // clients, each atom either follows the buggy chain, goes offline, or keeps attesting to the valid chain,
 // and the network verdict comes from adding the atoms up. Pure functions, no React.
 import { clientsOf, CLIENTS, LAYERS, UNKNOWN, type ClientDef, type Layer } from './clients'
-import type { Dataset, Entity, Node, NetworkConfig, Setup } from './schema'
+import type { Dataset, Entity, NetworkConfig, Node, Setup } from './schema'
 
 export const SUPERMAJORITY = 2 / 3
 export const FINALITY_THIRD = 1 / 3
@@ -15,13 +15,11 @@ export const VERDICT_RANK: Record<Verdict, number> = { critical: 3, high: 2, ele
 export interface Policy {
   /** `fresh` treats stale or estimate-grade data as unknown; `all` trusts every dated source. */
   evidence: 'all' | 'fresh'
-  /** How stake without data is counted: `worst` (it all runs the failing client) or `estimate` (split by the network-wide estimate). */
-  unknowns: 'worst' | 'estimate'
   today: string
 }
 
 export const todayIso = (): string => new Date().toISOString().slice(0, 10)
-export const DEFAULT_POLICY: Policy = { evidence: 'all', unknowns: 'worst', today: todayIso() }
+export const DEFAULT_POLICY: Policy = { evidence: 'all', today: todayIso() }
 
 export const daysBetween = (from: string, to: string): number => Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86_400_000)
 
@@ -163,7 +161,7 @@ export function prepare(dataset: Dataset, policy: Policy = DEFAULT_POLICY): Prep
 // --- exposure ------------------------------------------------------------------------------------
 
 /** Fractions of a stake universe (the network, or one entity). Each split sums to 1. */
-export interface Split { follows: number; offline: number; fine: number; unknown: number; estimated: number }
+export interface Split { follows: number; offline: number; fine: number; unknown: number }
 export interface Exposure {
   /** unknown nodes assumed healthy */
   best: Split
@@ -173,68 +171,7 @@ export interface Exposure {
   total: number
 }
 
-const emptySplit = (): Split => ({ follows: 0, offline: 0, fine: 0, unknown: 0, estimated: 0 })
-
-/** Share of undisclosed stake the estimate assigns to the failing clients (independent across layers). */
-export function estimatedFailingShare(network: NetworkConfig, failing: Failing): number | null {
-  let healthy = 1
-  let any = false
-  for (const layer of LAYERS) {
-    const set = failing[layer]
-    if (!set.size) continue
-    const est = network.estimates[layer]
-    if (!est) return null
-    any = true
-    let share = 0
-    for (const id of set) share += est.shares[id] ?? 0
-    healthy *= 1 - Math.min(1, share)
-  }
-  return any ? 1 - healthy : 0
-}
-
-/** Probability, under the network estimate, that a node with undisclosed clients on the failing layers runs one of them. */
-function nodeFailureProbability(node: Node, failing: Failing, network: NetworkConfig): number | null {
-  let healthy = 1
-  for (const layer of LAYERS) {
-    const set = failing[layer]
-    if (!set.size) continue
-    if ((layer === 'consensus' ? node.cl : node.el) !== UNKNOWN) continue
-    const est = network.estimates[layer]
-    if (!est) return null
-    let share = 0
-    for (const id of set) share += est.shares[id] ?? 0
-    healthy *= 1 - Math.min(1, share)
-  }
-  return 1 - healthy
-}
-
-/**
- * Expected outcome split of a setup when each undisclosed node independently runs a failing client
- * with the estimated probability (a Poisson-binomial over the undisclosed nodes). Null when the
- * estimate for a needed layer is missing.
- */
-export function expectedSetupSplit(setup: Setup, failing: Failing, network: NetworkConfig): Record<Outcome, number> | null {
-  let failed = 0
-  const probabilities: number[] = []
-  for (const node of setup.nodes) {
-    const state = nodeState(node, failing)
-    if (state === 'fails') failed++
-    else if (state === 'unknown') {
-      const p = nodeFailureProbability(node, failing, network)
-      if (p === null) return null
-      probabilities.push(p)
-    }
-  }
-  let dist = [1]
-  for (const p of probabilities) {
-    const next = new Array<number>(dist.length + 1).fill(0)
-    dist.forEach((q, x) => { next[x] += q * (1 - p); next[x + 1] += q * p })
-    dist = next
-  }
-  const out: Record<Outcome, number> = { follows: 0, offline: 0, fine: 0 }
-  dist.forEach((q, x) => { out[outcomeFor(failed + x, setup.nodes.length, setup.threshold)] += q })
-  return out
-}
+const emptySplit = (): Split => ({ follows: 0, offline: 0, fine: 0, unknown: 0 })
 
 /** The one layer a failing set touches, or null when it touches both (or neither). */
 export function soleFailingLayer(failing: Failing): Layer | null {
@@ -268,26 +205,20 @@ function declaredSplit(atom: Atom, failing: Failing): { fails: number; uncovered
   return { fails, uncovered: Math.max(0, 1 - covered) }
 }
 
-export function exposureOf(atoms: Atom[], failing: Failing, policy: Policy, network: NetworkConfig): Exposure {
+/**
+ * How a stake universe divides if the given clients broke. Stake whose clients nobody has named is
+ * never assumed healthy: it sits in `unknown`, which widens the band between `best` and `worst`
+ * rather than resolving to a guess.
+ */
+export function exposureOf(atoms: Atom[], failing: Failing): Exposure {
   const best = emptySplit()
   const worst = emptySplit()
-  const estimate = policy.unknowns === 'estimate'
   let total = 0
   for (const atom of atoms) {
     total += atom.weight
     const declared = declaredSplit(atom, failing)
     if (declared) {
       const { fails, uncovered } = declared
-      const share = estimate && uncovered > 0 ? estimatedFailingShare(network, failing) : null
-      if (share !== null) {
-        const follows = fails + uncovered * share
-        for (const split of [best, worst]) {
-          split.follows += atom.weight * follows
-          split.fine += atom.weight * (1 - follows)
-          split.estimated += atom.weight * (follows - fails)
-        }
-        continue
-      }
       best.follows += atom.weight * fails
       best.fine += atom.weight * (1 - fails)
       worst.follows += atom.weight * (fails + uncovered)
@@ -296,28 +227,8 @@ export function exposureOf(atoms: Atom[], failing: Failing, policy: Policy, netw
     }
     if (!atom.setup) { best.unknown += atom.weight; worst.unknown += atom.weight; continue }
     const o = setupOutcome(atom.setup, failing)
-    const expected = estimate && o.unknown > 0 ? expectedSetupSplit(atom.setup, failing, network) : null
-    if (expected) {
-      // The band collapses to the expected value; whatever exceeds the all-healthy case is estimated.
-      for (const split of [best, worst]) {
-        split.follows += atom.weight * expected.follows
-        split.offline += atom.weight * expected.offline
-        split.fine += atom.weight * expected.fine
-        split.estimated += atom.weight * (expected.follows - (o.best === 'follows' ? 1 : 0))
-      }
-      continue
-    }
     best[o.best] += atom.weight
     worst[o.worst] += atom.weight
-  }
-  if (estimate) {
-    const share = estimatedFailingShare(network, failing)
-    if (share !== null) for (const split of [best, worst]) {
-      split.estimated += split.unknown * share
-      split.follows += split.unknown * share
-      split.fine += split.unknown * (1 - share)
-      split.unknown = 0
-    }
   }
   if (total > 0) for (const split of [best, worst]) for (const key of Object.keys(split) as (keyof Split)[]) split[key] /= total
   return { best, worst, total }
@@ -347,31 +258,52 @@ export function verdictText(v: Verdict, x: Exposure, name: string): string {
 
 // --- per-client and per-entity views -------------------------------------------------------------
 
-export interface Contributor { entity: Entity; follows: number; offline: number; unknown: number; share: number }
+export interface Contributor {
+  entity: Entity
+  /** the entity's share of all network stake */
+  share: number
+  /** network stake this entity is confirmed to put on the broken chain, and the most it could */
+  follows: number
+  followsMax: number
+  /** network stake of this entity that stops attesting, and that nobody has disclosed */
+  offline: number
+  unknown: number
+  /** the same damage as a fraction of THIS entity's own stake - how badly it is hit, not how big it is */
+  ownFollows: number
+  ownFollowsMax: number
+}
 
 export interface ClientRisk { client: ClientDef; failing: Failing; exposure: Exposure; verdict: Verdict; contributors: Contributor[] }
 
-/** Entities ranked by the stake they would put on the buggy chain in the worst case. */
+/**
+ * Entities ranked by the stake they would put on the buggy chain, through the same exposure model as
+ * the headline figures - so a declared mix and the undisclosed-stake policy apply here too, and the
+ * column adds up to the number at the top of the screen instead of quietly reporting the worst case.
+ */
 export function contributors(p: Prepared, failing: Failing): Contributor[] {
-  const rows = new Map<string, Contributor>()
-  for (const atom of p.atoms) {
-    if (!atom.entity) continue
-    const owner = atom.entity.parent ? p.byId.get(atom.entity.parent) ?? atom.entity : atom.entity
-    const row = rows.get(owner.id) ?? { entity: owner, follows: 0, offline: 0, unknown: 0, share: owner.share }
-    if (!atom.setup) row.unknown += atom.weight
-    else {
-      const o = setupOutcome(atom.setup, failing)
-      if (o.worst === 'follows') row.follows += atom.weight
-      else if (o.worst === 'offline') row.offline += atom.weight
+  const out: Contributor[] = []
+  for (const entity of p.dataset.entities) {
+    if (entity.parent) continue // a child's damage is counted under its umbrella
+    const x = entityExposure(p, entity, failing)
+    const { min, max } = followsRange(x)
+    const row: Contributor = {
+      entity,
+      share: entity.share,
+      follows: min * entity.share,
+      followsMax: max * entity.share,
+      offline: x.worst.offline * entity.share,
+      unknown: x.worst.unknown * entity.share,
+      ownFollows: min,
+      ownFollowsMax: max,
     }
-    rows.set(owner.id, row)
+    if (row.followsMax > 1e-9 || row.offline > 1e-9) out.push(row)
   }
-  return [...rows.values()].filter((r) => r.follows + r.offline + r.unknown > 1e-9).sort((a, b) => b.follows - a.follows || b.unknown - a.unknown)
+  return out.sort((a, b) => b.follows - a.follows || b.followsMax - a.followsMax || b.share - a.share)
 }
 
 export function clientRisk(p: Prepared, client: ClientDef): ClientRisk {
   const failing = failingClient(client.layer, client.id)
-  const exposure = exposureOf(p.atoms, failing, p.policy, p.dataset.network)
+  const exposure = exposureOf(p.atoms, failing)
   return { client, failing, exposure, verdict: verdict(exposure), contributors: contributors(p, failing) }
 }
 
@@ -384,7 +316,7 @@ export const compareRisk = (a: ClientRisk, b: ClientRisk): number =>
 /** Atoms that belong to an entity, including a parent's children and leftover. */
 export const atomsOf = (p: Prepared, entity: Entity): Atom[] => p.atoms.filter((a) => a.entity && (a.entity.id === entity.id || a.entity.parent === entity.id))
 
-export const entityExposure = (p: Prepared, entity: Entity, failing: Failing): Exposure => exposureOf(atomsOf(p, entity), failing, p.policy, p.dataset.network)
+export const entityExposure = (p: Prepared, entity: Entity, failing: Failing): Exposure => exposureOf(atomsOf(p, entity), failing)
 
 /**
  * One entity's own stake split per client on a layer. A record that declares a `mix` for the layer
@@ -445,6 +377,21 @@ export function entityWeakSpots(p: Prepared, entity: Entity): WeakSpot[] {
  */
 export const undisclosedLayers = (p: Prepared, entity: Entity): Layer[] =>
   LAYERS.filter((layer) => (entityMix(p, entity, layer)[UNKNOWN] ?? 0) > 1e-9)
+
+/**
+ * When this provider's information was last reported: the newest source it has, or the newest across
+ * its operators for an umbrella. A reader deciding whether to trust a row wants the date before
+ * anything else.
+ */
+export function reportedOn(p: Prepared, entity: Entity): { date: string | null; ageDays: number | null; stale: boolean } {
+  let date: string | null = null
+  for (const e of [entity, ...(p.children.get(entity.id) ?? [])]) {
+    const d = p.status.get(e.id)?.verified
+    if (d && (!date || d > date)) date = d
+  }
+  const ageDays = date ? daysBetween(date, p.policy.today) : null
+  return { date, ageDays, stale: ageDays !== null && ageDays > p.dataset.network.staleAfterDays }
+}
 
 // --- coverage ------------------------------------------------------------------------------------
 
