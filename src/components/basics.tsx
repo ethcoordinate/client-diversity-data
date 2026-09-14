@@ -15,7 +15,7 @@ export function VerdictChip({ verdict }: { verdict: Verdict }) {
   return <span className={clsx('chip', VERDICT_TONE[verdict])} title={VERDICT_PLAIN[verdict]}><Icon />{VERDICT_CHIP[verdict]}</span>
 }
 
-const STATE_TONE: Record<EntityState, string> = { confirmed: 'green', public: 'blue', estimate: 'grey', stale: 'amber', unknown: 'amber' }
+const STATE_TONE: Record<EntityState, string> = { confirmed: 'purple', public: 'blue', estimate: 'grey', stale: 'amber', unknown: 'red' }
 
 export function EvidenceChip({ state }: { state: EntityState }) {
   return <span className={clsx('chip', STATE_TONE[state])}>{EVIDENCE_PLAIN[state]}</span>
@@ -25,7 +25,7 @@ const SOURCE_ICON: Record<SourceType, typeof IconLock> = { private: IconLock, pu
 
 export function SourceChip({ type }: { type: SourceType }) {
   const Icon = SOURCE_ICON[type]
-  return <span className={clsx('chip', type === 'private' ? 'grey' : type === 'public' ? 'blue' : 'grey')}><Icon />{SOURCE_PLAIN[type]}</span>
+  return <span className={clsx('chip', type === 'private' ? 'purple' : type === 'public' ? 'blue' : 'grey')}><Icon />{SOURCE_PLAIN[type]}</span>
 }
 
 export function ClientTag({ id }: { id: string }) {

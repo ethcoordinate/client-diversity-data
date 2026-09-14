@@ -11,11 +11,11 @@ import { SOURCE_TYPES } from '../data/schema'
 import { IconLock } from '../app/icons'
 
 const BANDS: { key: keyof ReturnType<typeof coverage>; label: string; color: string; hatch?: boolean }[] = [
-  { key: 'confirmed', label: EVIDENCE_PLAIN.confirmed, color: 'var(--ok)' },
-  { key: 'public', label: EVIDENCE_PLAIN.public, color: 'var(--brand)' },
+  { key: 'confirmed', label: EVIDENCE_PLAIN.confirmed, color: 'var(--purple)' },
+  { key: 'public', label: EVIDENCE_PLAIN.public, color: 'var(--info)' },
   { key: 'estimate', label: EVIDENCE_PLAIN.estimate, color: 'var(--unknown)' },
   { key: 'stale', label: EVIDENCE_PLAIN.stale, color: 'var(--warn)', hatch: true },
-  { key: 'unknown', label: 'Not disclosed', color: 'var(--line-2)', hatch: true },
+  { key: 'unknown', label: 'Not disclosed', color: 'var(--danger)', hatch: true },
   { key: 'unattributed', label: 'Outside every listed provider', color: 'var(--surface-2)' },
 ]
 
