@@ -24,7 +24,6 @@
   --ok-soft: #0a2418;
   --info: #4ea8ff;
   --purple: #c58cff;
-  --purple-soft: #1d1330;
   --link: #4ee6d8;
   --unknown: #3b3e44;
   --shadow: 0 1px 0 rgba(0, 0, 0, .6);
@@ -246,11 +245,19 @@ code { font: inherit; color: var(--brand); background: var(--surface-2); padding
   border: 1px solid var(--line-2); color: var(--ink-2); background: var(--bg);
 }
 .chip svg { width: 11px; height: 11px; flex: none; }
-.chip.red { color: var(--danger); background: var(--danger-soft); border-color: var(--danger); }
-.chip.amber { color: var(--warn); background: var(--warn-soft); border-color: var(--brand-line); }
-.chip.green { color: var(--ok); background: var(--ok-soft); border-color: var(--ok); }
-.chip.blue { color: var(--info); background: #0b1a2b; border-color: #1d3a5c; }
-.chip.purple { color: var(--purple); background: var(--purple-soft); border-color: var(--purple); }
+/* Tone chips share one recipe: the colour carries the meaning at reduced strength - a faint border, a
+   barely-there tint, text blended towards the neutral ink - so a column of them reads as labels rather
+   than alarms. Every tone keeps its text above 4.5:1, down to red on a hovered operator row (4.6:1). */
+.chip.red { --tone: var(--danger); }
+.chip.amber { --tone: var(--warn); }
+.chip.green { --tone: var(--ok); }
+.chip.blue { --tone: var(--info); }
+.chip.purple { --tone: var(--purple); }
+.chip.red, .chip.amber, .chip.green, .chip.blue, .chip.purple {
+  color: color-mix(in srgb, var(--tone) 65%, var(--ink-2));
+  background: color-mix(in srgb, var(--tone) 6%, transparent);
+  border-color: color-mix(in srgb, var(--tone) 28%, transparent);
+}
 .chip.grey { color: var(--ink-3); background: var(--surface-2); }
 
 .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; white-space: nowrap; }
