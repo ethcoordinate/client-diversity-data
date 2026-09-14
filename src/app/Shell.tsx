@@ -7,22 +7,22 @@ import { useNavigation } from './navigation'
 import { useData } from './state'
 import { EntityPanelHost } from '../components/EntityPanel'
 import { IconBox, IconClose, IconDoc, IconFlask, IconGauge, IconGithub, IconHelp, IconLogo, IconMenu, IconSend, IconUsers } from './icons'
-import { OverviewScreen } from '../screens/Overview'
 import { ProvidersScreen } from '../screens/Providers'
 import { ClientsScreen } from '../screens/Clients'
-import { WhatIfScreen } from '../screens/WhatIf'
+import { SimulatorScreen } from '../screens/Simulator'
+import { RiskScreen } from '../screens/Risk'
 import { SourcesScreen } from '../screens/Sources'
 import { ReportScreen } from '../screens/Report'
 import { AboutScreen } from '../screens/About'
 
 const COMPONENTS: Record<ScreenId, ComponentType> = {
-  overview: OverviewScreen, providers: ProvidersScreen, clients: ClientsScreen,
-  whatif: WhatIfScreen, sources: SourcesScreen, report: ReportScreen, about: AboutScreen,
+  providers: ProvidersScreen, risk: RiskScreen, clients: ClientsScreen,
+  simulator: SimulatorScreen, sources: SourcesScreen, report: ReportScreen, about: AboutScreen,
 }
 
 const ICONS: Record<ScreenId, typeof IconGauge> = {
-  overview: IconGauge, providers: IconUsers, clients: IconBox,
-  whatif: IconFlask, sources: IconDoc, report: IconSend, about: IconHelp,
+  providers: IconUsers, risk: IconGauge, clients: IconBox,
+  simulator: IconFlask, sources: IconDoc, report: IconSend, about: IconHelp,
 }
 
 export function Shell() {
@@ -49,7 +49,7 @@ export function Shell() {
       <a className="skip" href="#main">Skip to content</a>
       {menu && <div className="scrim" onClick={() => setMenu(false)} aria-hidden="true" style={{ zIndex: 79 }} />}
       <aside className={clsx('sidebar', menu && 'open')}>
-        <a className="brand" href="#overview" onClick={(e) => { e.preventDefault(); nav.go('overview') }}>
+        <a className="brand" href="#providers" onClick={(e) => { e.preventDefault(); nav.go('providers') }}>
           <IconLogo className="logo" />
           <span><b>Client Diversity</b><span>Ethereum validators</span></span>
         </a>
@@ -60,10 +60,6 @@ export function Shell() {
         </nav>
         <div className="side-foot">
           {repo && <a className="btn block" href={repo} target="_blank" rel="noopener noreferrer"><IconGithub />Open on GitHub</a>}
-          <p className="snapshot">
-            Stake shares from {dataset.network.source.split('·')[0].trim()}, {dataset.network.snapshot}.
-            {' '}Open data, open method — corrections welcome.
-          </p>
         </div>
       </aside>
       <main id="main" className="main">

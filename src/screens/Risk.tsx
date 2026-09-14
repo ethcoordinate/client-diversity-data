@@ -1,4 +1,4 @@
-// The front page. One question, answered per client, with the assumption that drives every number
+// Network risk. One question, answered per client, with the assumption that drives every number
 // stated above the answer rather than hidden in a toolbar.
 import { useMemo } from 'react'
 import { LAYERS, type Layer } from '../data/clients'
@@ -10,7 +10,7 @@ import { WorstCaseNote } from '../components/WorstCase'
 import { useData } from '../app/state'
 import { useNavigation } from '../app/navigation'
 
-export function OverviewScreen() {
+export function RiskScreen() {
   const { prepared, policy } = useData()
   const nav = useNavigation()
   const risks = useMemo(
@@ -25,9 +25,9 @@ export function OverviewScreen() {
   return (
     <>
       <div className="screen-head">
-        <h1>If one client had a bug today, what would happen?</h1>
+        <h1>Network risk</h1>
         <p className="lede">
-          Every Ethereum validator runs two pieces of independent software: one to agree on blocks, one to process
+          <b>If one client had a bug today, what would happen?</b> Every Ethereum validator runs two pieces of independent software: one to agree on blocks, one to process
           transactions. Several teams write each. If one of them shipped a bug and enough validators were running it,
           they could all follow the same broken chain together — and the rest of the network could not outvote them.
           This page estimates how close we are to that, one client at a time.

@@ -38,6 +38,12 @@ export function ExternalLink({ href, children }: { href: string; children: React
 
 export const hostOf = (url: string): string => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url } }
 
+/**
+ * GitHub's in-browser editor for one record. Anyone without write access is walked through forking and
+ * opening a pull request, which is exactly the contribution path this repository wants.
+ */
+export const recordEditUrl = (repo: string, file: string): string => `${repo}/edit/main/data/entities/${file}`
+
 /** beaconcha.in page for an entity, or its sub-entity page under a parent. */
 export function explorerUrl(name: string | undefined, parentName?: string): string | undefined {
   if (!name) return undefined

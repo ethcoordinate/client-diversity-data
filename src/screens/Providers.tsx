@@ -9,12 +9,12 @@ import clsx from 'clsx'
 import { LAYERS, type Layer } from '../data/clients'
 import { entityMix, entityWeakSpots, pct, reportedOn, undisclosedLayers } from '../data/model'
 import { LAYER_PLAIN, relativeAge } from '../data/language'
-import { EvidenceChip } from '../components/basics'
+import { EvidenceChip, recordEditUrl } from '../components/basics'
 import { MixBar } from '../components/MixBar'
 import { WorstCaseNote } from '../components/WorstCase'
 import { useData } from '../app/state'
 import { useNavigation } from '../app/navigation'
-import { IconSearch, IconChevron } from '../app/icons'
+import { IconSearch, IconChevron, IconGithub } from '../app/icons'
 import type { Entity } from '../data/schema'
 
 type Filter = 'all' | 'known' | 'unknown'
@@ -110,6 +110,7 @@ export function ProvidersScreen() {
               <th>Reported</th>
               {LAYERS.map((l) => <th key={l}>{LAYER_PLAIN[l]}</th>)}
               <th>Worst single client</th>
+              {dataset.network.repo && <th><span className="sr-only">Edit on GitHub</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -117,6 +118,7 @@ export function ProvidersScreen() {
               <Row
                 key={r.entity.id}
                 item={r}
+                repo={dataset.network.repo}
                 collapsed={collapsed.has(r.entity.id)}
                 onToggle={() => toggle(r.entity.id)}
                 onOpen={() => nav.go('providers', r.entity.id)}
@@ -136,7 +138,7 @@ export function ProvidersScreen() {
   )
 }
 
-function Row({ item, collapsed, onToggle, onOpen }: { item: RowItem; collapsed: boolean; onToggle(): void; onOpen(): void }) {
+function Row({ item, repo, collapsed, onToggle, onOpen }: { item: RowItem; repo?: string; collapsed: boolean; onToggle(): void; onOpen(): void }) {
   const { prepared } = useData()
   const { entity, parent, last } = item
   const status = prepared.status.get(entity.id)!
@@ -180,6 +182,21 @@ function Row({ item, collapsed, onToggle, onOpen }: { item: RowItem; collapsed: 
             ? <span className="dim">not disclosed</span>
             : <span className="dim">none</span>}
       </td>
+      {repo && (
+        <td>
+          <a
+            className="edit-btn"
+            href={recordEditUrl(repo, entity.file)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Edit ${entity.name}'s record on GitHub`}
+            title={`Edit ${entity.file} on GitHub`}
+          >
+            <IconGithub />Edit
+          </a>
+        </td>
+      )}
     </tr>
   )
 }

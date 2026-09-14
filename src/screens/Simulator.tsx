@@ -12,7 +12,7 @@ import { WorstCaseNote } from '../components/WorstCase'
 import { useData } from '../app/state'
 import { useNavigation } from '../app/navigation'
 
-export function WhatIfScreen() {
+export function SimulatorScreen() {
   const { prepared } = useData()
   const nav = useNavigation()
   // The hash carries the scenario, so a link reproduces exactly what the reader was looking at.
@@ -22,7 +22,7 @@ export function WhatIfScreen() {
   const toggle = (id: string) => {
     const next = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]
     setPicked(next)
-    nav.go('whatif', next.length ? next.join('+') : undefined)
+    nav.go('simulator', next.length ? next.join('+') : undefined)
   }
 
   const failing = useMemo(
@@ -38,7 +38,7 @@ export function WhatIfScreen() {
   return (
     <>
       <div className="screen-head">
-        <h1>What if…</h1>
+        <h1>Simulator</h1>
         <p className="lede">
           Choose the software you want to imagine failing. The most likely real version of this is one team shipping a
           bad release; picking several at once stands in for a bug in something they all depend on.
