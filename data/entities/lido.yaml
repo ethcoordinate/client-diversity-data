@@ -23,11 +23,12 @@ sources:
 notes: >-
   Lido's curated node operator set. Each operator is a child entity (parent: lido) with its own file; this
   file only groups them. Lido publishes operator client data in its quarterly VaNOM report. Every operator
-  now carries 2026Q2 VaNOM data on both layers. Execution clients are recorded as setups, one node per
-  client, because the report gives them per operator. Consensus clients are recorded as a mix instead: the
-  report gives per-operator consensus totals but never says which consensus client runs alongside which
-  execution client, so the node pairs stay undisclosed and a consensus bug is still counted as a worst
-  case against this stake. Vouch and the DVT protocols (SSV, Obol) are several consensus clients at once,
-  so they sit in the multi-client band rather than under any one client; each operator's source note keeps
-  the original breakdown. beaconcha.in lists 39 Lido sub-entities; the five not recorded here (A41,
-  Anyblock Analytics, Chorus One, Jump Crypto, Kiln) hold no active keys.
+  carries 2026Q2 VaNOM data on both layers, taken from the report charts' underlying data, so the counts
+  are exact. Execution clients are recorded as setups, one node per client, because the report gives them
+  per operator. Consensus clients are recorded as a mix instead: the report gives per-operator consensus
+  totals but never says which consensus client runs alongside which execution client. A mix settles a bug
+  in any one named consensus client; a combination spanning both layers needs the pairs, so there this
+  stake stays worst case. Vouch and the DVT protocols SSV and Obol each run several consensus clients at
+  once, so they are recorded by name and share the multi-client colour rather than sitting under any one
+  client. beaconcha.in lists 39 Lido sub-entities; the five not recorded here (A41, Anyblock Analytics,
+  Chorus One, Jump Crypto, Kiln) hold no active keys.

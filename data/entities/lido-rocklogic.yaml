@@ -12,47 +12,47 @@ sources:
     date: 2026-08-24
     url: https://app.hex.tech/8dedcd99-17f4-49d8-944e-4857a355b90a/app/VaNOM-Lido-on-Ethereum-Validator-Node-metrics-1vnpSDa7PtbyA6HX0bVNj1/latest?tab=client-diversity
     note: >-
-      Lido VaNOM 2026Q2 (data to the end of Q2, published 2026-08-24), per-operator bars of "Consensus
-      Client Usage in the Curated Module" and "Execution Client Usage in Curated Module". Consensus:
-      Lighthouse 3,590, Teku 1,370, Nimbus 1,510, Obol 1,000. Execution: Geth 2,010, Nethermind 1,430,
-      Besu 1,980, Reth 1,060, Ethrex 1,000. Counts are measured off the published bars (about ±10
-      validators) and check out against the report's own stated percentages. The report never says which
-      consensus client runs alongside which execution client, so the consensus side is recorded as a mix
-      and the node pairs stay undisclosed for the risk model.
+      Lido VaNOM 2026Q2 (data to the end of Q2, published 2026-08-24): the data behind the per-operator
+      bars of "Consensus Client Usage in the Curated Module" and "Execution Client Usage in Curated
+      Module". Consensus: Lighthouse 3,594, Teku 1,372, Nimbus 1,500, Obol 1,000. Execution: Geth 2,015,
+      Nethermind 1,417, Besu 1,982, Reth 1,052, Ethrex 1,000. Exact counts, read from the charts'
+      underlying data in the published app on 2026-09-15; both layers add up to the operator's 7,466
+      active keys. The report never says which consensus client runs alongside which execution client, so
+      the consensus side is recorded as a mix and the node pairs stay undisclosed for the risk model.
 mix:
   consensus:
-    lighthouse: 0.4806
-    nimbus: 0.2021
-    teku: 0.1834
-    multi: 0.1339
+    lighthouse: 0.4814
+    nimbus: 0.2009
+    teku: 0.1838
+    obol: 0.1339
 setups:
   - id: geth-nodes
     label: "Geth nodes"
     kind: single
-    share: 0.2687
+    share: 0.2699
     nodes:
       - { cl: unknown, el: geth }
   - id: besu-nodes
     label: "Besu nodes"
     kind: single
-    share: 0.2647
+    share: 0.2655
     nodes:
       - { cl: unknown, el: besu }
   - id: nethermind-nodes
     label: "Nethermind nodes"
     kind: single
-    share: 0.1912
+    share: 0.1898
     nodes:
       - { cl: unknown, el: nethermind }
   - id: reth-nodes
     label: "Reth nodes"
     kind: single
-    share: 0.1417
+    share: 0.1409
     nodes:
       - { cl: unknown, el: reth }
   - id: ethrex-nodes
     label: "Ethrex nodes"
     kind: single
-    share: 0.1337
+    share: 0.1339
     nodes:
       - { cl: unknown, el: ethrex }

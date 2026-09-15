@@ -86,7 +86,7 @@ mix:
     lighthouse: 0.48
     nimbus: 0.20
     teku: 0.18
-    multi: 0.13            # several clients at once (Vouch, or a DVT reported by protocol)
+    obol: 0.13             # several clients at once: vouch | ssv | obol, or multi if not broken out
 ```
 
 Shares are fractions of that provider's stake and must not exceed 1; anything left over is undisclosed.
@@ -106,7 +106,10 @@ Children's shares must not exceed the parent's.
 
 Consensus: `prysm`, `lighthouse`, `teku`, `nimbus`, `lodestar`, `grandine`, `caplin`.
 Execution: `geth`, `nethermind`, `besu`, `erigon`, `reth`, `ethrex`.
-Plus `unknown`, `other`, and — in a `mix` only — `multi`.
+Plus `unknown` and `other`. In a `mix` only, stake running several consensus clients at once is named
+the way the evidence names it — `vouch`, `ssv` or `obol` — or recorded as `multi` when it is not broken
+out (`multi` is also valid on the execution layer). None of these is a client: they share one colour on
+the site and are told apart by name.
 
 Add a new client in `src/data/clients.ts`.
 

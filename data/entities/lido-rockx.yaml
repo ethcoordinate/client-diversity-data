@@ -12,27 +12,28 @@ sources:
     date: 2026-08-24
     url: https://app.hex.tech/8dedcd99-17f4-49d8-944e-4857a355b90a/app/VaNOM-Lido-on-Ethereum-Validator-Node-metrics-1vnpSDa7PtbyA6HX0bVNj1/latest?tab=client-diversity
     note: >-
-      Lido VaNOM 2026Q2 (data to the end of Q2, published 2026-08-24), per-operator bars of "Consensus
-      Client Usage in the Curated Module" and "Execution Client Usage in Curated Module". Consensus:
-      Lighthouse 3,930, Prysm 2,540, Ssv 1,000. Execution: Geth 5,210, Nethermind 2,260. Counts are
-      measured off the published bars (about ±10 validators) and check out against the report's own stated
-      percentages. The report never says which consensus client runs alongside which execution client, so
-      the consensus side is recorded as a mix and the node pairs stay undisclosed for the risk model.
+      Lido VaNOM 2026Q2 (data to the end of Q2, published 2026-08-24): the data behind the per-operator
+      bars of "Consensus Client Usage in the Curated Module" and "Execution Client Usage in Curated
+      Module". Consensus: Lighthouse 3,931, Prysm 2,535, SSV 1,000. Execution: Geth 5,216, Nethermind
+      2,250. Exact counts, read from the charts' underlying data in the published app on 2026-09-15; both
+      layers add up to the operator's 7,466 active keys. The report never says which consensus client runs
+      alongside which execution client, so the consensus side is recorded as a mix and the node pairs stay
+      undisclosed for the risk model.
 mix:
   consensus:
-    lighthouse: 0.5261
-    prysm: 0.34
-    multi: 0.1339
+    lighthouse: 0.5265
+    prysm: 0.3395
+    ssv: 0.134
 setups:
   - id: geth-nodes
     label: "Geth nodes"
     kind: single
-    share: 0.6975
+    share: 0.6986
     nodes:
       - { cl: unknown, el: geth }
   - id: nethermind-nodes
     label: "Nethermind nodes"
     kind: single
-    share: 0.3025
+    share: 0.3014
     nodes:
       - { cl: unknown, el: nethermind }

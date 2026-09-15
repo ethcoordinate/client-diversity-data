@@ -40,18 +40,35 @@ export const OTHER = 'other'
 export const UNKNOWN = 'unknown'
 
 /**
- * Stake that runs several clients on this layer without the individual clients being broken out:
- * Vouch and other multi-client validators, and DVT clusters reported by protocol rather than client.
- * Only valid in a declared `mix`; a node in a setup always names one client.
+ * Stake that runs several consensus clients at once, named the way the evidence names it: Vouch feeds
+ * one validator from several beacon nodes, SSV and Obol split it across a distributed-validator
+ * cluster, and `multi` is multi-client stake reported without saying how. None of them is a client, so
+ * they share one colour and are told apart by name - in the legend, the tooltip and the provider's
+ * record. Only valid in a declared `mix`; a node in a setup always names one client.
  */
 export const MULTI = 'multi'
+export const MULTI_KINDS = ['vouch', 'ssv', 'obol', MULTI] as const
+const MULTI_NAME: Record<string, string> = { vouch: 'Vouch', ssv: 'SSV', obol: 'Obol', [MULTI]: 'Multi-client' }
+/** Vouch, SSV and Obol describe how consensus clients are combined; generic multi-client stake may sit on either layer. */
+const MULTI_LAYER: Record<string, Layer | undefined> = { vouch: 'consensus', ssv: 'consensus', obol: 'consensus' }
+export const isMultiKind = (id: string): boolean => (MULTI_KINDS as readonly string[]).includes(id)
 
-export const NEUTRAL_COLORS: Record<string, string> = { [OTHER]: '#8a877d', [UNKNOWN]: '#3b3e44', [MULTI]: '#5a6b8c' }
+/**
+ * Colours for stake that is not one client. The multi-client grey is the only neutral that stays apart
+ * from every client colour it can sit next to - ΔE ≥ 17 for full colour vision and ≥ 9 under protan and
+ * deutan simulation, checked with the data-viz palette validator on the chart surface. The slate it
+ * replaced was too close to Prysm (ΔE 14) to read as a different segment.
+ */
+export const NEUTRAL_COLORS: Record<string, string> = {
+  [OTHER]: '#8a877d',
+  [UNKNOWN]: '#3b3e44',
+  ...Object.fromEntries(MULTI_KINDS.map((id) => [id, '#d2d2d2'])),
+}
 
 export const clientsOf = (layer: Layer): ClientDef[] => CLIENTS.filter((c) => c.layer === layer)
 export const clientById = (id: string): ClientDef | undefined => CLIENTS.find((c) => c.id === id)
-export const clientName = (id: string): string => clientById(id)?.name ?? (id === OTHER ? 'Other' : id === UNKNOWN ? 'Unknown' : id === MULTI ? 'Multi-client' : id)
+export const clientName = (id: string): string => clientById(id)?.name ?? MULTI_NAME[id] ?? (id === OTHER ? 'Other' : id === UNKNOWN ? 'Unknown' : id)
 export const clientColor = (id: string): string => clientById(id)?.color ?? NEUTRAL_COLORS[id] ?? NEUTRAL_COLORS[OTHER]
 export const isClientId = (layer: Layer, id: string): boolean => id === OTHER || id === UNKNOWN || clientsOf(layer).some((c) => c.id === id)
-/** Ids admissible in a declared mix: every node client, plus the multi-client band. */
-export const isMixId = (layer: Layer, id: string): boolean => id === MULTI || isClientId(layer, id)
+/** Ids admissible in a declared mix: every node client, plus the multi-client kinds that belong to the layer. */
+export const isMixId = (layer: Layer, id: string): boolean => isClientId(layer, id) || (isMultiKind(id) && (MULTI_LAYER[id] ?? layer) === layer)

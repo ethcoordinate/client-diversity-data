@@ -10,7 +10,7 @@ import { LAYERS, type Layer } from '../data/clients'
 import { entityMix, entityWeakSpots, pct, reportedOn, undisclosedLayers } from '../data/model'
 import { LAYER_PLAIN, relativeAge } from '../data/language'
 import { EvidenceChip, recordEditUrl } from '../components/basics'
-import { MixBar } from '../components/MixBar'
+import { MixBar, MixKey } from '../components/MixBar'
 import { WorstCaseNote } from '../components/WorstCase'
 import { useData } from '../app/state'
 import { useNavigation } from '../app/navigation'
@@ -60,6 +60,13 @@ export function ProvidersScreen() {
     return { rows: out, groups, operators }
   }, [dataset, prepared, query, filter, collapsed])
 
+  // Every client that appears in either column, so each key lists exactly what the bars can show.
+  const keyIds = useMemo(() => {
+    const present = (layer: Layer) => new Set(dataset.entities.filter((e) => !e.parent)
+      .flatMap((e) => Object.entries(entityMix(prepared, e, layer)).filter(([, v]) => v > 1e-6).map(([id]) => id)))
+    return { consensus: present('consensus'), execution: present('execution') } satisfies Record<Layer, ReadonlySet<string>>
+  }, [dataset, prepared])
+
   // Operators sit inside their umbrella's share, so only top-level rows count towards the total.
   const listed = rows.filter((r) => !r.parent)
   const total = listed.reduce((sum, r) => sum + r.entity.share, 0)
@@ -98,6 +105,10 @@ export function ProvidersScreen() {
         <span className="count">
           {listed.length} listed{operators > 0 && ` · ${operators} operator${operators === 1 ? '' : 's'} under ${groups === 1 ? 'one of them' : `${groups} of them`}`} · {pct(total)} of all staked ETH
         </span>
+      </div>
+
+      <div className="mix-keys">
+        {LAYERS.map((layer) => <MixKey key={layer} layer={layer} ids={keyIds[layer]} />)}
       </div>
 
       <div className="table-wrap">

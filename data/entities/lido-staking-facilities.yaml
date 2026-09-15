@@ -12,31 +12,32 @@ sources:
     date: 2026-08-24
     url: https://app.hex.tech/8dedcd99-17f4-49d8-944e-4857a355b90a/app/VaNOM-Lido-on-Ethereum-Validator-Node-metrics-1vnpSDa7PtbyA6HX0bVNj1/latest?tab=client-diversity
     note: >-
-      Lido VaNOM 2026Q2 (data to the end of Q2, published 2026-08-24), per-operator bars of "Consensus
-      Client Usage in the Curated Module" and "Execution Client Usage in Curated Module". Consensus: Vouch
-      7,460. Execution: Geth 3,730, Nethermind 1,870, Reth 1,870. Counts are measured off the published
-      bars (about ±10 validators) and check out against the report's own stated percentages. The report
-      never says which consensus client runs alongside which execution client, so the consensus side is
-      recorded as a mix and the node pairs stay undisclosed for the risk model.
+      Lido VaNOM 2026Q2 (data to the end of Q2, published 2026-08-24): the data behind the per-operator
+      bars of "Consensus Client Usage in the Curated Module" and "Execution Client Usage in Curated
+      Module". Consensus: Vouch 7,466. Execution: Geth 3,734, Nethermind 1,866, Reth 1,866. Exact counts,
+      read from the charts' underlying data in the published app on 2026-09-15; both layers add up to the
+      operator's 7,466 active keys. The report never says which consensus client runs alongside which
+      execution client, so the consensus side is recorded as a mix and the node pairs stay undisclosed for
+      the risk model.
 mix:
   consensus:
-    multi: 1
+    vouch: 1
 setups:
   - id: geth-nodes
     label: "Geth nodes"
     kind: single
-    share: 0.4994
+    share: 0.5002
     nodes:
       - { cl: unknown, el: geth }
   - id: nethermind-nodes
     label: "Nethermind nodes"
     kind: single
-    share: 0.2503
+    share: 0.2499
     nodes:
       - { cl: unknown, el: nethermind }
   - id: reth-nodes
     label: "Reth nodes"
     kind: single
-    share: 0.2503
+    share: 0.2499
     nodes:
       - { cl: unknown, el: reth }
