@@ -41,6 +41,7 @@ export const SOURCE_PLAIN: Record<SourceType, string> = {
   public: 'Public statement',
   graffiti: 'Read from the chain',
   inferred: 'Worked out by a third party',
+  transferred: 'Transferred from Lido',
 }
 
 export const SOURCE_HINT: Record<SourceType, string> = {
@@ -48,6 +49,7 @@ export const SOURCE_HINT: Record<SourceType, string> = {
   public: 'A post, report, or message the provider published, linked in full.',
   graffiti: 'Blocks these validators produced carry a client tag on-chain, which anyone can read.',
   inferred: 'A third party worked it out from public data. Weaker than the provider saying so.',
+  transferred: 'Not disclosed for the provider\'s own validators, so the site shows what it runs as a Lido node operator. Likely the same infrastructure, but an inference, not a disclosure.',
 }
 
 export const EVIDENCE_PLAIN: Record<string, string> = {

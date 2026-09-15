@@ -4,6 +4,9 @@
 // until you see that it is all of that provider's validators.
 import type { CSSProperties } from 'react'
 import { pct, type Contributor } from '../data/model'
+import type { Layer } from '../data/clients'
+import { transferTooltip } from './basics'
+import { IconAlert } from '../app/icons'
 import { useNavigation } from '../app/navigation'
 
 const range = (min: number, max: number, digits = 2) =>
@@ -26,7 +29,7 @@ function Impact({ row }: { row: Contributor }) {
   )
 }
 
-export function ImpactTable({ rows, subject }: { rows: Contributor[]; subject: string }) {
+export function ImpactTable({ rows, subject, layers }: { rows: Contributor[]; subject: string; /** layers the failing clients are on */ layers: Layer[] }) {
   const nav = useNavigation()
   if (!rows.length) return <p className="empty">No listed provider would be affected by {subject}.</p>
   const wipedOut = rows.filter((r) => r.ownFollows > 0.999).length
@@ -52,7 +55,10 @@ export function ImpactTable({ rows, subject }: { rows: Contributor[]; subject: s
           <tbody>
             {rows.map((r) => (
               <tr key={r.entity.id} className="clickable" onClick={() => nav.go('providers', r.entity.id)}>
-                <td><button type="button" className="linkish">{r.entity.name}</button></td>
+                <td>
+                  <button type="button" className="linkish">{r.entity.name}</button>
+                  {r.entity.transfer?.layers.some((l) => layers.includes(l)) && <span title={transferTooltip(r.entity)}><IconAlert className="transfer-icon" aria-label="Transferred from Lido" /></span>}
+                </td>
                 <td className="num dim">{pct(r.share, 2)}</td>
                 <td className="num">
                   {r.followsMax > 1e-9

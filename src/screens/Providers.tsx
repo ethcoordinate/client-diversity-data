@@ -9,7 +9,7 @@ import clsx from 'clsx'
 import { LAYERS, type Layer } from '../data/clients'
 import { entityMix, entityWeakSpots, pct, reportedOn, undisclosedLayers } from '../data/model'
 import { LAYER_PLAIN, relativeAge } from '../data/language'
-import { EvidenceChip, recordEditUrl } from '../components/basics'
+import { EvidenceChip, recordEditUrl, TransferFlag } from '../components/basics'
 import { MixBar, MixKey } from '../components/MixBar'
 import { WorstCaseNote } from '../components/WorstCase'
 import { useData } from '../app/state'
@@ -177,7 +177,10 @@ function Row({ item, repo, collapsed, onToggle, onOpen }: { item: RowItem; repo?
         </span>
       </td>
       <td className="num">{pct(entity.share, 2)}</td>
-      <td>{children.length > 0 ? <span className="chip grey">see operators</span> : <EvidenceChip state={status.state} />}</td>
+      <td>
+        {children.length > 0 ? <span className="chip grey">see operators</span> : <EvidenceChip state={status.state} />}
+        <TransferFlag entity={entity} />
+      </td>
       <td className="nowrap">
         {reported.date
           ? <><span className={reported.stale ? 'amber' : undefined}>{reported.date}</span><span className="tiny dim" style={{ display: 'block' }}>{relativeAge(reported.ageDays!)}</span></>

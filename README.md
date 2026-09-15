@@ -66,11 +66,19 @@ hypothetical bug in one client, each slice either follows the broken chain, stop
 on. Distributed and multi-client setups are modelled by their signing threshold rather than averaged, so
 a 3-of-4 cluster with the broken client on two operators correctly goes quiet instead of following.
 
-Stake nobody has disclosed is never assumed safe, and never resolved into a guess: it is always counted
-as worst case — all of it running whichever client is being tested. That is why every figure is a range
-rather than a single number, and why the site carries no setting that would narrow it. Splitting the
-unknown by third-party crawl data would look more precise without being more true, and would reward
-providers for staying quiet.
+Stake nobody has disclosed is never assumed safe, and never filled in from third-party data: it is always
+counted as worst case — all of it running whichever client is being tested. That is why every figure is a
+range rather than a single number, and why the site carries no setting that would narrow it. Splitting
+the unknown by crawl data would look more precise without being more true, and would reward providers
+for staying quiet.
+
+One inference is made, and it is marked wherever it appears. A firm that runs validators both for Lido and
+under its own name very likely runs both on the same infrastructure, so where its own record leaves a
+layer undisclosed but its Lido operator record discloses that layer, the site shows the Lido figures for
+it, flagged ⚠ "transferred from Lido" (`src/data/transfer.ts`). A layer the firm has disclosed for itself
+is never overwritten, and the transfer stops applying the moment it publishes that layer. Today that fills
+the consensus layer for seven firms. Their own execution clients match their Lido ones in four of the
+seven, which is the evidence for the assumption and also its limit; each provider's record says which.
 
 `src/data/model.ts` is the whole calculation, with tests in `src/data/model.test.ts`.
 

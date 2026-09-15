@@ -84,7 +84,7 @@ export function SimulatorScreen() {
 
           <div className="section">
             <h2>Who it hits</h2>
-            <ImpactTable rows={rows} subject={chosen.map((c) => c.name).join(' and ')} />
+            <ImpactTable rows={rows} subject={chosen.map((c) => c.name).join(' and ')} layers={LAYERS.filter((l) => failing[l].size > 0)} />
           </div>
         </>
       )}

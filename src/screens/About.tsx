@@ -111,6 +111,13 @@ export function AboutScreen() {
               its margin. Nothing on this page is a measurement of the live network; it is a reading of what has been
               disclosed.
             </p>
+            <p>
+              One inference is made, and it is always marked. When a firm runs validators both for Lido and under its
+              own name, and has disclosed a layer only for its Lido validators, the site shows those figures for its own
+              validators too, flagged <b>transferred from Lido</b>. It is likely the same infrastructure, but not
+              certain: where the two can be compared, some firms' match and others' differ, and each provider's record
+              says which.
+            </p>
           </QA>
 
           <QA q="Who made this, and can I check it?">

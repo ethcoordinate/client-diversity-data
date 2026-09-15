@@ -41,7 +41,8 @@ export interface EntityStatus {
 }
 
 export function entityStatus(entity: Entity, network: NetworkConfig, today: string): EntityStatus {
-  const verified = entity.sources[0]?.date ?? null
+  // A transfer carries its Lido operator's date; the record's own reporting date is the newest of its own sources.
+  const verified = entity.sources.find((s) => s.type !== 'transferred')?.date ?? entity.sources[0]?.date ?? null
   const ageDays = verified ? daysBetween(verified, today) : null
   const types = new Set(entity.sources.map((s) => s.type))
   const quality: Quality = types.has('private') ? 'direct' : types.has('public') ? 'public' : types.size ? 'estimate' : 'none'
@@ -123,6 +124,14 @@ export interface Prepared {
   unattributed: number
 }
 
+/** The mix admitted under the policy: `fresh` leaves out layers transferred from a Lido operator, since those are inferences. */
+export function admittedMix(e: Entity, policy: Policy): Entity['mix'] {
+  if (policy.evidence !== 'fresh' || !e.transfer) return e.mix
+  const out = { ...e.mix }
+  for (const layer of e.transfer.layers) delete out[layer]
+  return out
+}
+
 /** Entities that carry stake in their own right: everything except umbrellas (whose children carry it). */
 export const isLeaf = (e: Entity): boolean => !e.umbrella
 
@@ -149,9 +158,9 @@ export function prepare(dataset: Dataset, policy: Policy = DEFAULT_POLICY): Prep
     let covered = 0
     for (const setup of e.setups) {
       covered += setup.share
-      atoms.push({ entity: e, setup, weight: e.share * setup.share, mix: e.mix })
+      atoms.push({ entity: e, setup, weight: e.share * setup.share, mix: admittedMix(e, policy) })
     }
-    if (covered < 1 - 1e-9) atoms.push({ entity: e, setup: null, weight: e.share * (1 - covered), mix: e.mix })
+    if (covered < 1 - 1e-9) atoms.push({ entity: e, setup: null, weight: e.share * (1 - covered), mix: admittedMix(e, policy) })
   }
   const unattributed = Math.max(0, 1 - attributed)
   if (unattributed > 0) atoms.push({ entity: null, setup: null, weight: unattributed })
@@ -327,7 +336,7 @@ function ownMix(p: Prepared, entity: Entity, layer: Layer): { shares: Record<str
   const atoms = p.atoms.filter((a) => a.entity?.id === entity.id)
   const weight = atoms.reduce((sum, a) => sum + a.weight, 0)
   const shares: Record<string, number> = {}
-  const declared = usable(p.status.get(entity.id)!, p.policy) ? entity.mix?.[layer] : undefined
+  const declared = usable(p.status.get(entity.id)!, p.policy) ? admittedMix(entity, p.policy)?.[layer] : undefined
   if (declared) {
     let covered = 0
     for (const [id, value] of Object.entries(declared)) { shares[id] = (shares[id] ?? 0) + value * weight; covered += value }

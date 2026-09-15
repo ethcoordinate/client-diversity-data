@@ -67,7 +67,7 @@ export function SourcesScreen() {
       <div className="section">
         <h2>Grades of evidence</h2>
         <div className="cards two" style={{ marginTop: 12 }}>
-          {SOURCE_TYPES.map((t) => (
+          {[...SOURCE_TYPES, 'transferred' as const].map((t) => (
             <div className="card" key={t}>
               <h3 style={{ marginBottom: 6 }}><SourceChip type={t} /></h3>
               <p className="note">{SOURCE_HINT[t]}</p>

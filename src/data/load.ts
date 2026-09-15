@@ -2,6 +2,7 @@
 // fully static) and turns them into a validated Dataset. Errors carry the file name.
 import { parse } from 'yaml'
 import { checkDataset, parseEntity, parseNetwork, type Dataset, type Entity } from './schema'
+import { applyTransfers } from './transfer'
 
 const entityFiles = import.meta.glob('../../data/entities/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 const networkFiles = import.meta.glob('../../data/network.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
@@ -37,5 +38,6 @@ export function loadDataset(): LoadResult {
   errors.push(...checkDataset(entities))
   if (errors.length || !network) return { dataset: null, errors }
   entities.sort((a, b) => b.share - a.share || a.name.localeCompare(b.name))
-  return { dataset: { network, entities }, errors }
+  // Validation runs on the files as written; transfers are layered on afterwards.
+  return { dataset: { network, entities: applyTransfers(entities) }, errors }
 }

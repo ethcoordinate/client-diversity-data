@@ -100,7 +100,7 @@ function ClientDetail({ id }: { id: string }) {
 
       <div className="section">
         <h2>Who would be caught by it</h2>
-        <ImpactTable rows={risk.contributors} subject={`a ${client.name} bug`} />
+        <ImpactTable rows={risk.contributors} subject={`a ${client.name} bug`} layers={[client.layer]} />
       </div>
     </>
   )

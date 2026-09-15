@@ -102,6 +102,17 @@ A provider whose stake is actually run by named operators (Lido) is marked `umbr
 no `setups` of its own. Each operator is its own file with `parent: <umbrella id>` and its own share.
 Children's shares must not exceed the parent's.
 
+## Transfers from Lido
+
+When a standalone record and a Lido operator record belong to the same firm — the operator's id is the
+standalone id with a `lido-` prefix, and both list the same website — the loader fills each layer the
+standalone record does not disclose with the operator's split for that layer. The site marks it
+"transferred from Lido", and the record gains a `transferred` source carrying the operator's date.
+
+Nothing is written back to these files, and `transferred` is not a source type you can use in one. To
+replace a transfer, disclose the layer in the standalone record: a layer a record states itself is never
+overwritten. Transfers count towards the risk figures; the fresh-evidence policy leaves them out.
+
 ## Clients
 
 Consensus: `prysm`, `lighthouse`, `teku`, `nimbus`, `lodestar`, `grandine`, `caplin`.

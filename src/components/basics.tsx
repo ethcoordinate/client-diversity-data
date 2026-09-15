@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import { clientColor, clientName } from '../data/clients'
 import type { Verdict, EntityState } from '../data/model'
-import type { SourceType } from '../data/schema'
+import type { Entity, SourceType } from '../data/schema'
 import { EVIDENCE_PLAIN, SOURCE_PLAIN, VERDICT_CHIP, VERDICT_PLAIN, VERDICT_TONE } from '../data/language'
 import { IconAlert, IconCheck, IconCross, IconExternal, IconGlobe, IconLock, IconPause } from '../app/icons'
 
@@ -21,11 +21,11 @@ export function EvidenceChip({ state }: { state: EntityState }) {
   return <span className={clsx('chip', STATE_TONE[state])}>{EVIDENCE_PLAIN[state]}</span>
 }
 
-const SOURCE_ICON: Record<SourceType, typeof IconLock> = { private: IconLock, public: IconGlobe, graffiti: IconGlobe, inferred: IconAlert }
+const SOURCE_ICON: Record<SourceType, typeof IconLock> = { private: IconLock, public: IconGlobe, graffiti: IconGlobe, inferred: IconAlert, transferred: IconAlert }
 
 export function SourceChip({ type }: { type: SourceType }) {
   const Icon = SOURCE_ICON[type]
-  return <span className={clsx('chip', type === 'private' ? 'purple' : type === 'public' ? 'blue' : 'grey')}><Icon />{SOURCE_PLAIN[type]}</span>
+  return <span className={clsx('chip', type === 'private' ? 'purple' : type === 'public' ? 'blue' : type === 'transferred' ? 'amber' : 'grey')}><Icon />{SOURCE_PLAIN[type]}</span>
 }
 
 export function ClientTag({ id }: { id: string }) {
@@ -59,4 +59,20 @@ export function Stat({ label, value, small, tone }: { label: string; value: Reac
       {small !== undefined && <div className="s">{small}</div>}
     </div>
   )
+}
+
+/** Why a transferred layer is shown, in the words the flag's tooltip and the panel share. */
+export const transferReason = (entity: Entity): string => {
+  const what = entity.transfer!.layers.join(' and ')
+  return `${entity.name} has not disclosed the ${what} clients behind its own validators, so these are the ones it runs as a Lido node operator. It likely uses the same infrastructure for both, but this is an inference, not a disclosure.`
+}
+
+/** The same reason for a tooltip, which has no heading to say what it is about. */
+export const transferTooltip = (entity: Entity): string => `Transferred from Lido: ${transferReason(entity)}`
+
+/** Marks a provider whose figures for a layer come from its Lido operator record rather than its own disclosure. */
+export function TransferFlag({ entity }: { entity: Entity }) {
+  if (!entity.transfer) return null
+  const what = entity.transfer.layers.join(' and ')
+  return <span className="transfer-flag" title={transferTooltip(entity)}><IconAlert />{what[0].toUpperCase() + what.slice(1)} transferred from Lido</span>
 }

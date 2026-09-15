@@ -7,9 +7,9 @@ import { entityMix, entityWeakSpots, pct, undisclosedLayers } from '../data/mode
 import { LAYER_GLOSS, LAYER_PLAIN, OUTCOME_PLAIN, SOURCE_HINT, SOURCE_PLAIN } from '../data/language'
 import { useData } from '../app/state'
 import { useNavigation } from '../app/navigation'
-import { ClientTag, EvidenceChip, ExternalLink, SourceChip, explorerUrl, hostOf } from './basics'
+import { ClientTag, EvidenceChip, ExternalLink, SourceChip, explorerUrl, hostOf, transferReason } from './basics'
 import { MixBar, MixLegend } from './MixBar'
-import { IconClose, IconExternal } from '../app/icons'
+import { IconAlert, IconClose, IconExternal } from '../app/icons'
 import type { Entity, Setup } from '../data/schema'
 
 interface Api { id: string | null; open(id: string): void; close(): void }
@@ -85,6 +85,33 @@ function SetupCard({ setup }: { setup: Setup }) {
   )
 }
 
+/**
+ * Why a layer shows figures the provider never gave for its own validators, and how far to trust them:
+ * where both records disclose another layer, the panel says whether the two agree.
+ */
+function TransferCallout({ entity, onOpen }: { entity: Entity; onOpen(id: string): void }) {
+  const { prepared } = useData()
+  const t = entity.transfer!
+  const source = prepared.byId.get(t.from)
+  return (
+    <div className="transfer-callout">
+      <IconAlert />
+      <div>
+        <b>Transferred from Lido</b>
+        <p>{transferReason(entity)} The Lido figures were reported on {t.date}.</p>
+        {t.agreement.map(({ layer, same }) => (
+          <p key={layer}>
+            {same
+              ? <>Its own {layer} clients match the ones it runs for Lido, which supports this.</>
+              : <>Its own {layer} clients differ from the ones it runs for Lido, so the two fleets are not identical - treat this with extra caution.</>}
+          </p>
+        ))}
+        {source && <button type="button" className="linkish" onClick={() => onOpen(source.id)}>See its Lido operator record →</button>}
+      </div>
+    </div>
+  )
+}
+
 function Panel({ entity, onClose }: { entity: Entity; onClose(): void }) {
   const { prepared, dataset } = useData()
   const parent = entity.parent ? prepared.byId.get(entity.parent) : undefined
@@ -138,6 +165,7 @@ function Panel({ entity, onClose }: { entity: Entity; onClose(): void }) {
                 <div className="small muted" style={{ marginBottom: 4 }}><b>{LAYER_PLAIN[layer]}</b></div>
                 <MixBar mix={mix} layer={layer} size="tall" label={`${entity.name} · ${LAYER_PLAIN[layer]}`} />
                 <MixLegend mix={mix} layer={layer} />
+                {entity.transfer?.layers.includes(layer) && <TransferCallout entity={entity} onOpen={open} />}
               </div>
             )
           })}
@@ -171,7 +199,7 @@ function Panel({ entity, onClose }: { entity: Entity; onClose(): void }) {
                 </table>
               </div>
               <p className="note" style={{ marginTop: 8 }}>
-                Shares of <b>this provider's</b> stake, not the network's. <b>Known to follow</b> counts only clients they have named.
+                Shares of <b>this provider's</b> stake, not the network's. <b>Known to follow</b> counts only clients they have named{entity.transfer && <> — or, for its {entity.transfer.layers.join(' and ')} clients, the ones transferred from its Lido operator record</>}.
                 {undisclosed.length > 0 && <> <b>Could follow</b> adds the stake whose {undisclosed.map((l) => LAYER_PLAIN[l].toLowerCase()).join(' and ')} they have not named.</>}
                 {' '}{OUTCOME_PLAIN.offline} means the validator cannot sign either way — it earns nothing for a while, but it does not follow the bug.
               </p>

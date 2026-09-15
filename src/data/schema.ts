@@ -7,7 +7,12 @@ import { isClientId, isMixId, LAYERS, type Layer, UNKNOWN } from './clients'
 // carried into this repository - only the date, so the site can say when it was given. See
 // scripts/import-data.mjs.
 export const SOURCE_TYPES = ['private', 'public', 'graffiti', 'inferred'] as const
-export type SourceType = (typeof SOURCE_TYPES)[number]
+/**
+ * `transferred` is never written in a data file - parsing rejects it. The loader adds it when a layer a
+ * provider has not disclosed is shown from the same firm's Lido operator record (see transfer.ts), so the
+ * record still says where those figures came from.
+ */
+export type SourceType = (typeof SOURCE_TYPES)[number] | 'transferred'
 
 export const SETUP_KINDS = ['single', 'dvt', 'multi'] as const
 export type SetupKind = (typeof SETUP_KINDS)[number]
@@ -70,6 +75,22 @@ export interface Entity {
   mix?: Partial<Record<Layer, Record<string, number>>>
   notes?: string
   file: string
+  /** Set by the loader, never by a data file: layers shown from the same firm's Lido operator record. */
+  transfer?: Transfer
+}
+
+export interface Transfer {
+  /** id of the Lido operator record the figures come from */
+  from: string
+  /** layers this record does not disclose itself, filled from that record */
+  layers: Layer[]
+  /** date of the source those figures rest on */
+  date: string
+  /**
+   * For each layer both records disclose, whether they name the same clients - the one place the
+   * "same infrastructure" assumption can actually be checked.
+   */
+  agreement: { layer: Layer; same: boolean }[]
 }
 
 export interface NetworkConfig {
@@ -128,7 +149,7 @@ export function parseEntity(raw: unknown, file: string): { entity?: Entity; erro
     else raw.sources.forEach((s, i) => {
       if (!isRecord(s)) { err(`sources[${i}] must be a mapping`); return }
       const type = s.type as SourceType
-      if (!SOURCE_TYPES.includes(type)) err(`sources[${i}].type must be one of ${SOURCE_TYPES.join(', ')}`)
+      if (!(SOURCE_TYPES as readonly string[]).includes(type)) err(`sources[${i}].type must be one of ${SOURCE_TYPES.join(', ')}`)
       const d = date(s.date, `sources[${i}].date`)
       if (s.url !== undefined && typeof s.url !== 'string') err(`sources[${i}].url must be a string`)
       if (s.note !== undefined && typeof s.note !== 'string') err(`sources[${i}].note must be a string`)
