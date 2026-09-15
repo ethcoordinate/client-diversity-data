@@ -2,6 +2,6 @@
 snapshot: 2026-09-13
 source: beaconcha.in Staking Hub · Staking Pools (net share, 30-day evaluation window)
 source_url: https://beaconcha.in/entities
-repo: https://github.com/Buttaa/client-diversity-public
+repo: https://github.com/ethcoordinate/client-diversity-data
 # Setup data older than this counts as stale (shown hatched; dropped when the evidence filter is set to fresh only).
 stale_after_days: 365

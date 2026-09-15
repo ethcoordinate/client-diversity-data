@@ -28,7 +28,7 @@ const OUT = resolve(new URL('../data', import.meta.url).pathname)
 
 // The public repository this site links to. network.yaml is copied verbatim except for this line,
 // which in the private dataset points at the private repository.
-const PUBLIC_REPO = 'https://github.com/Buttaa/client-diversity-public'
+const PUBLIC_REPO = 'https://github.com/ethcoordinate/client-diversity-data'
 
 // Free text that survives redaction is scanned for these. A hit means a human must decide, so the
 // import stops unless REWRITES covers that entity.
