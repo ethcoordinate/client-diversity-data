@@ -116,7 +116,7 @@ overwritten. Transfers count towards the risk figures; the fresh-evidence policy
 ## Clients
 
 Consensus: `prysm`, `lighthouse`, `teku`, `nimbus`, `lodestar`, `grandine`, `caplin`.
-Execution: `geth`, `nethermind`, `besu`, `erigon`, `reth`, `ethrex`.
+Execution: `geth`, `nethermind`, `besu`, `erigon`, `reth`, `ethrex`, `xone`.
 Plus `unknown` and `other`. In a `mix` only, stake running several consensus clients at once is named
 the way the evidence names it — `vouch`, `ssv` or `obol` — or recorded as `multi` when it is not broken
 out (`multi` is also valid on the execution layer). None of these is a client: they share one colour on
