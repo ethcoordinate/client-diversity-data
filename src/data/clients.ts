@@ -32,6 +32,7 @@ export const CLIENTS: ClientDef[] = [
   { id: 'erigon', name: 'Erigon', layer: 'execution', color: '#c98500', team: 'Erigon', language: 'Go', url: 'https://github.com/erigontech/erigon' },
   { id: 'reth', name: 'Reth', layer: 'execution', color: '#d55181', team: 'Paradigm', language: 'Rust', url: 'https://github.com/paradigmxyz/reth' },
   { id: 'ethrex', name: 'Ethrex', layer: 'execution', color: '#38bec9', team: 'LambdaClass', language: 'Rust', url: 'https://github.com/lambdaclass/ethrex' },
+  { id: 'xone', name: 'xOneRS', layer: 'execution', color: '#9085e9', team: 'XDCIndia', language: 'Rust', url: 'https://xone.sh' },
 ]
 
 /** A node running a client that is not in the registry (a minority or experimental client). */
